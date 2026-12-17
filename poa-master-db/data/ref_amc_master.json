@@ -1,0 +1,433 @@
+{
+  "collection": "ref_amc_master",
+  "key": "api_value",
+  "endpoints": [
+    "/on_search"
+  ],
+  "field": "item.creator.descriptor.name",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds",
+    "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#same-day-settlement-supported-banks-per-amc"
+  ],
+  "complete": true,
+  "note": "Names as on the capabilities page. The docs give no AMC codes. Same-day fields come from the settlement-TATs table, which covers 21 of the 29.",
+  "documents": [
+    {
+      "api_value": "360 ONE Mutual Fund",
+      "description": "360 ONE MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": false,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "ICICI Bank",
+        "IDFC FIRST Bank",
+        "IndusInd Bank",
+        "Axis Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Abakkus Mutual Fund",
+      "description": "ABAKKUS MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "Axis Bank",
+        "ICICI Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Aditya Birla Sun Life Mutual Fund",
+      "description": "ADITYA BIRLA SUN LIFE MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "HDFC Bank",
+        "IDFC FIRST Bank",
+        "Kotak Bank",
+        "State Bank of India",
+        "Axis Bank",
+        "ICICI Bank",
+        "Yes Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Axis Mutual Fund",
+      "description": "AXIS MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank",
+        "State Bank of India"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Bandhan Mutual Fund",
+      "description": "BANDHAN MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": false,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Canara Robeco Mutual Fund",
+      "description": "CANARA ROBECO MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "Canara Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "CapitalMind Mutual Fund",
+      "description": "CAPITALMIND MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "Yes Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "DSP Mutual Fund",
+      "description": "DSP MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Edelweiss Mutual Fund",
+      "description": "EDELWEISS MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "HDFC Mutual Fund",
+      "description": "HDFC MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "HDFC Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IDFC FIRST Bank",
+        "State Bank of India",
+        "Axis Bank",
+        "Yes Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Helios Mutual Fund",
+      "description": "HELIOS MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "HSBC Mutual Fund",
+      "description": "HSBC MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "ICICI Prudential Mutual Fund",
+      "description": "ICICI PRUDENTIAL MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "Yes Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Invesco Mutual Fund",
+      "description": "INVESCO MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": false,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "JM Financial Mutual Fund",
+      "description": "JM FINANCIAL MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Kotak Mahindra Mutual Fund",
+      "description": "KOTAK MAHINDRA MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Mirae Asset Mutual Fund",
+      "description": "MIRAE ASSET MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Motilal Oswal Mutual Fund",
+      "description": "MOTILAL OSWAL MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Navi Mutual Fund",
+      "description": "NAVI MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Nippon India Mutual Fund",
+      "description": "NIPPON INDIA MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "PGIM India Mutual Fund",
+      "description": "PGIM INDIA MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Quant Mutual Fund",
+      "description": "QUANT MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Quantum Mutual Fund",
+      "description": "QUANTUM MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Tata Mutual Fund",
+      "description": "TATA MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "The Wealth Company Mutual Fund",
+      "description": "THE WEALTH COMPANY MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Trust Mutual Fund",
+      "description": "TRUST MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "UTI Mutual Fund",
+      "description": "UTI MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": true,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IDBI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "WhiteOak Capital Mutual Fund",
+      "description": "WHITEOAK CAPITAL MUTUAL FUND",
+      "listed_in_same_day_table": true,
+      "upi_same_day": false,
+      "same_day_netbanking_banks": [
+        "Kotak Bank",
+        "State Bank of India",
+        "HDFC Bank",
+        "Axis Bank",
+        "ICICI Bank",
+        "IndusInd Bank",
+        "Yes Bank Ltd",
+        "IDFC FIRST Bank"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    },
+    {
+      "api_value": "Zerodha Mutual Fund",
+      "description": "ZERODHA MUTUAL FUND",
+      "listed_in_same_day_table": false,
+      "upi_same_day": null,
+      "same_day_netbanking_banks": [],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#available-mutual-funds"
+    }
+  ]
+}

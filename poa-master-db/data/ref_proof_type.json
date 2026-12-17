@@ -1,0 +1,22 @@
+{
+  "collection": "ref_proof_type",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id"
+  ],
+  "field": "identity.proof_type, address.proof_type",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "aadhaar",
+      "description": "Aadhaar",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    }
+  ]
+}

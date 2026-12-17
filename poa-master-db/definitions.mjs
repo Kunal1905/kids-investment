@@ -1,0 +1,484 @@
+// Every master/reference collection for the Cybrilla POA APIs, built ONLY from https://poa.cybrilla.com/docs
+// (plus the ONDC FIS14 lifecycle page that the POA schema pages link to for their state lists).
+//
+// Each entry becomes one collection in the `poa_references` database. Each value becomes a document:
+//   { api_value: "LUMPSUM", description: "Lumpsum",
+//     source_url: "https://poa.cybrilla.com/docs/schema/fulfillment" }
+// `api_value` is exactly what POA sends/expects. Rows are stored in alphabetical order of `description`.
+// A value is [api_value, description] or { api_value, description, source_url?, ...extra fields }.
+// A row without its own source_url gets the collection's first source.
+// `key` (optional) names the unique field rows are matched on; default api_value, or description when rows have none.
+
+const POA = 'https://poa.cybrilla.com/docs'
+const ONDC = 'https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md'
+const TXN = ['/search', '/select', '/init', '/confirm', '/status', '/update', '/on_search', '/on_select', '/on_init', '/on_confirm', '/on_status', '/on_update']
+const PV = ['POST /poa/pre_verifications', 'GET /poa/pre_verifications/:id']
+const KYC = ['POST /poa/kyc_forms', 'PATCH /poa/kyc_forms', 'GET /poa/kyc_forms/:id']
+
+// Bank names exactly as the settlement-TATs page writes them in the same-day table
+const KOTAK = 'Kotak Bank', SBI = 'State Bank of India', HDFC = 'HDFC Bank', AXIS = 'Axis Bank', ICICI = 'ICICI Bank'
+const IDBI = 'IDBI Bank', INDUS = 'IndusInd Bank', YES = 'Yes Bank Ltd', IDFC = 'IDFC FIRST Bank'
+
+const SAME_DAY = `${POA}/capabilities/Payments/settlement-TATs#same-day-settlement-supported-banks-per-amc`
+const amc = (name, upi, banks) => ({
+  api_value: name, description: name.toUpperCase(),
+  ...(upi === undefined
+    ? { listed_in_same_day_table: false, upi_same_day: null, same_day_netbanking_banks: [] }
+    : { listed_in_same_day_table: true, upi_same_day: upi, same_day_netbanking_banks: banks }),
+})
+
+// No api_value: POA never sends or expects a bank code. Rows are keyed on ifsc_prefix (first 4 letters of the IFSC).
+const bank = (name, ifsc, netbanking, enach) => ({ description: name, ifsc_prefix: ifsc, netbanking_basket_orders: netbanking, enach: enach })
+
+const tag = (code, name, parent, page) => ({ api_value: code, description: name, parent_tag: parent, source_url: `${POA}/${page}` })
+
+export const collections = [
+  // ── Transactions (ONDC action / on_action calls) ───────────────────────────────
+  {
+    name: 'ref_order_status',
+    endpoints: TXN, field: 'order.status',
+    sources: [`${POA}/schema/order`, `${ONDC}#order`],
+    note: 'The POA Order page lists CREATED, ACCEPTED, COMPLETED, FAILED. The ONDC page it links to lists CREATED, ACCEPTED, REJECTED, CANCELLED, COMPLETED. Both kept; `listed_on` says where each comes from.',
+    values: [
+      { api_value: 'CREATED', description: 'Created', listed_on: ['poa', 'ondc'] },
+      { api_value: 'ACCEPTED', description: 'Accepted', listed_on: ['poa', 'ondc'] },
+      { api_value: 'COMPLETED', description: 'Completed', listed_on: ['poa', 'ondc'] },
+      { api_value: 'FAILED', description: 'Failed', listed_on: ['poa'] },
+      { api_value: 'REJECTED', description: 'Rejected', listed_on: ['ondc'], source_url: `${ONDC}#order` },
+      { api_value: 'CANCELLED', description: 'Cancelled', listed_on: ['ondc'], source_url: `${ONDC}#order` },
+    ],
+  },
+  {
+    name: 'ref_fulfillment_type',
+    endpoints: TXN, field: 'fulfillment.type',
+    sources: [`${POA}/schema/fulfillment`],
+    values: [
+      ['LUMPSUM', 'Lumpsum purchase'], ['SIP', 'SIP registration'], ['SIP_INSTALMENT', 'SIP instalment'],
+      ['REDEMPTION', 'Redemption'], ['SWP', 'SWP registration'], ['SWP_INSTALMENT', 'SWP instalment'],
+      ['SWITCH_OUT', 'Switch out'], ['STP_OUT', 'STP out registration'], ['STP_OUT_INSTALMENT', 'STP out instalment'],
+      ['SWITCH_IN', 'Switch in'], ['STP_IN', 'STP in registration'], ['STP_IN_INSTALMENT', 'STP in instalment'],
+    ],
+  },
+  {
+    name: 'ref_fulfillment_state',
+    endpoints: TXN, field: 'fulfillment.state.descriptor.code',
+    sources: [`${POA}/schema/fulfillment#states`, `${ONDC}#fulfillment`],
+    note: 'The POA page links to the ONDC page for this list.',
+    values: [
+      { api_value: 'PENDING', description: 'Pending', applies_to: ['one_time', 'recurring'] },
+      { api_value: 'INITIATED', description: 'Initiated', applies_to: ['one_time'] },
+      { api_value: 'SUCCESSFUL', description: 'Successful', applies_to: ['one_time'] },
+      { api_value: 'FAILED', description: 'Failed', applies_to: ['one_time'] },
+      { api_value: 'ONGOING', description: 'Ongoing', applies_to: ['recurring'] },
+      { api_value: 'PAUSED', description: 'Paused', applies_to: ['recurring'] },
+      { api_value: 'COMPLETED', description: 'Completed', applies_to: ['recurring'] },
+      { api_value: 'CANCELLED', description: 'Cancelled', applies_to: ['one_time', 'recurring'] },
+    ].map((v) => ({ ...v, source_url: `${ONDC}#fulfillment` })),
+  },
+  {
+    name: 'ref_payment_status',
+    endpoints: TXN, field: 'payment.status',
+    sources: [`${POA}/schema/payment#states`, `${ONDC}#payment`],
+    note: 'The POA page links to the ONDC page for this list. NOT-PAID means pending.',
+    values: [['PAID', 'Paid'], ['NOT-PAID', 'Not paid (pending)'], ['FAILED', 'Failed']]
+      .map(([api_value, description]) => ({ api_value, description, source_url: `${ONDC}#payment` })),
+  },
+  {
+    name: 'ref_payment_collected_by',
+    endpoints: TXN, field: 'payment.collected_by',
+    sources: [`${POA}/schema/payment`],
+    values: [['BPP', 'Collected by POA'], ['BAP', 'Collected by the distributor'], ['CONSUMER', 'Redemption payout to investor']],
+  },
+  {
+    name: 'ref_payment_type',
+    endpoints: TXN, field: 'payment.type',
+    sources: [`${POA}/schema/payment`],
+    values: [['PRE_FULFILLMENT', 'Pay before processing (purchases)'], ['ON_FULFILLMENT', 'Paid on processing (redemption payouts)']],
+  },
+  {
+    name: 'ref_payment_mode',
+    endpoints: TXN, field: 'payment.tags[PAYMENT_METHOD].MODE',
+    sources: [`${POA}/capabilities#payment-options`, `${POA}/capabilities/upi-autopay`, `${ONDC}#payment-methods`],
+    values: [
+      { api_value: 'NETBANKING', description: 'Net Banking', usage: 'one_time', source_url: `${POA}/schema/payment` },
+      { api_value: 'UPI', description: 'UPI', usage: 'one_time', source_url: `${ONDC}#payment-methods` },
+      { api_value: 'UPI_AUTOPAY', description: 'UPI Autopay', usage: 'recurring', source_url: `${POA}/capabilities/upi-autopay` },
+      { api_value: 'NACH', description: 'eNACH', usage: 'recurring', source_url: `${ONDC}#payment-methods` },
+    ],
+  },
+  {
+    name: 'ref_payment_auth',
+    endpoints: TXN, field: 'payment.tags[PAYMENT_METHOD].AUTH',
+    sources: [`${POA}/capabilities/upi-autopay`, `${ONDC}#payment-methods`],
+    values: [
+      { api_value: 'URI', description: 'UPI intent / QR link', applies_to_modes: ['UPI', 'UPI_AUTOPAY'], source_url: `${POA}/capabilities/upi-autopay#intent-qr-flow` },
+      { api_value: 'COLLECT', description: 'UPI collect request', applies_to_modes: ['UPI', 'UPI_AUTOPAY'], source_url: `${POA}/capabilities/upi-autopay#collect-flow` },
+      { api_value: 'EXISTING_MANDATE', description: 'Use a registered mandate', applies_to_modes: ['UPI_AUTOPAY', 'NACH'], source_url: `${POA}/capabilities/upi-autopay` },
+      { api_value: 'NETBANKING', description: 'Mandate via net banking', applies_to_modes: ['NACH'], source_url: `${ONDC}#payment-methods` },
+      { api_value: 'DEBIT_CARD', description: 'Mandate via debit card', applies_to_modes: ['NACH'], source_url: `${ONDC}#payment-methods` },
+      { api_value: 'AADHAAR', description: 'Mandate via Aadhaar', applies_to_modes: ['NACH'], source_url: `${ONDC}#payment-methods` },
+    ],
+  },
+  {
+    name: 'ref_sip_frequency',
+    endpoints: ['/on_search', '/select'], field: 'tags[THRESHOLDS].FREQUENCY, stops[].time.schedule.frequency',
+    sources: [`${POA}/capabilities/sip-monthly#api`, `${POA}/capabilities/sip-daily#api`],
+    note: 'ISO 8601 durations. STP and SWP are monthly only (capabilities#folios-created-on-ondc).',
+    values: [
+      { api_value: 'P1M', description: 'Monthly', source_url: `${POA}/capabilities/sip-monthly#api` },
+      { api_value: 'P1D', description: 'Daily', source_url: `${POA}/capabilities/sip-daily#api` },
+    ],
+  },
+  {
+    name: 'ref_frequency_day_type',
+    endpoints: ['/on_search', '/select'], field: 'tags[THRESHOLDS].FREQUENCY_DAY_TYPE',
+    sources: [`${POA}/capabilities/sip-daily#debit-schedule`],
+    values: [
+      { api_value: 'BUSINESS', description: 'Business Day Daily (Mon-Fri)', debit_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] },
+      { api_value: 'CALENDAR', description: 'Calendar Day Daily (7 days a week)', debit_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+    ],
+  },
+  {
+    name: 'ref_quantity_unit',
+    endpoints: TXN, field: 'item.quantity.*.measure.unit',
+    sources: [`${POA}/schema/item`],
+    values: [['INR', 'Amount (₹)'], ['MF_UNITS', 'Mutual fund units']],
+  },
+  {
+    name: 'ref_item_type',
+    endpoints: ['/on_search'], field: 'item.descriptor.code',
+    sources: [`${POA}/schema/item`],
+    values: [['SCHEME', 'Scheme'], ['SCHEME_PLAN', 'Scheme plan']],
+  },
+  {
+    name: 'ref_scheme_plan_type',
+    endpoints: ['/on_search'], field: 'item.tags[PLAN_OPTIONS].PLAN',
+    sources: [`${POA}/schema/item`, `${POA}/capabilities#scheme-types`],
+    values: [
+      { api_value: 'REGULAR', description: 'Regular (for ARN holders)' },
+      { api_value: 'DIRECT', description: 'Direct (for RIAs)', source_url: `${POA}/capabilities#scheme-types` },
+    ],
+  },
+  {
+    name: 'ref_investor_type',
+    endpoints: [], field: '(capabilities list, not an API field)',
+    sources: [`${POA}/capabilities#investor-types`],
+    note: 'The docs list these in prose only, with no API value, so only the name is stored.',
+    values: [
+      { description: 'Resident Indian (Individual)', holding_pattern: 'SINGLE' },
+      { description: 'NRI - Repatriation (NRE)', holding_pattern: 'SINGLE' },
+      { description: 'NRI - Non-Repatriation (NRO)', holding_pattern: 'SINGLE' },
+    ],
+  },
+  {
+    name: 'ref_agent_cred_type',
+    endpoints: TXN, field: 'fulfillment.agent.organization.creds[].type, agent.person.id prefix',
+    sources: [`${POA}/api#discovery`, `${POA}/schema/fulfillment`, `${POA}/capabilities#transaction-attribution`],
+    values: [
+      { api_value: 'ARN', description: 'Distributor ARN', source_url: `${POA}/api#discovery` },
+      { api_value: 'RIA', description: 'Registered Investment Adviser', source_url: `${POA}/api#discovery` },
+      { api_value: 'SUB_BROKER_ARN', description: 'Sub-broker ARN', source_url: `${POA}/schema/fulfillment` },
+      { api_value: 'EUIN', description: 'Relationship manager EUIN (sent as agent.person.id "euin:...")', source_url: `${POA}/schema/fulfillment` },
+    ],
+  },
+  {
+    name: 'ref_quote_breakup',
+    endpoints: TXN, field: 'quote.breakup[].title',
+    sources: [`${POA}/schema/quote`],
+    values: [['INVESTMENT', 'Investment amount'], ['STAMP_DUTY', 'Stamp duty']],
+  },
+  {
+    name: 'ref_tag_code',
+    endpoints: TXN, field: 'tags[].descriptor.code, tags[].list[].descriptor.code',
+    sources: [`${POA}/schema/order`, `${POA}/schema/fulfillment`, `${POA}/schema/item`, `${POA}/schema/payment`, `${POA}/capabilities/upi-autopay`, `${POA}/capabilities/sip-daily`],
+    values: [
+      tag('MUTUAL_FUNDS', 'Mutual funds category', 'intent.category', 'api#discovery'),
+      tag('BAP_TERMS', 'BAP Terms of Engagement', null, 'schema/order'),
+      tag('BPP_TERMS', 'BPP Terms of Engagement', null, 'schema/order'),
+      tag('STATIC_TERMS', 'Static Terms (Transaction Level)', 'BAP_TERMS / BPP_TERMS', 'schema/order'),
+      tag('OFFLINE_CONTRACT', 'Offline Contract', 'BAP_TERMS / BPP_TERMS', 'schema/order'),
+      tag('FOLIO_INFORMATION', 'Folio', null, 'schema/fulfillment'),
+      tag('FOLIO_NUMBER', 'Folio Number', 'FOLIO_INFORMATION', 'schema/fulfillment'),
+      tag('HOLDING_PATTERN', 'Holding Pattern', 'FOLIO_INFORMATION', 'schema/fulfillment'),
+      tag('HOLDER_NAME', 'Holder Name', 'FOLIO_INFORMATION', 'schema/fulfillment'),
+      tag('CREATED_ON', 'Created On', 'FOLIO_INFORMATION', 'schema/fulfillment'),
+      tag('2FA_EMAIL_ADDRESS_MASKED', 'Email Address for 2FA', 'FOLIO_INFORMATION', 'schema/fulfillment'),
+      tag('2FA_MOBILE_NUMBER_MASKED', 'Mobile Number for 2FA', 'FOLIO_INFORMATION', 'schema/fulfillment'),
+      tag('THRESHOLDS', 'Thresholds', null, 'schema/fulfillment'),
+      tag('AMOUNT_MIN', 'Amount Minimum', 'THRESHOLDS', 'schema/fulfillment'),
+      tag('AMOUNT_MAX', 'Amount Maximum', 'THRESHOLDS', 'schema/fulfillment'),
+      tag('AMOUNT_MULTIPLES', 'Amount Multiples', 'THRESHOLDS', 'schema/fulfillment'),
+      tag('FREQUENCY', 'Frequency', 'THRESHOLDS', 'capabilities/sip-daily#api'),
+      tag('FREQUENCY_DAY_TYPE', 'Frequency day type', 'THRESHOLDS', 'capabilities/sip-daily#api'),
+      tag('EXTERNAL_REFS', 'External Refs', null, 'schema/fulfillment'),
+      tag('RTA_SOURCE_REF', 'RTA Source Ref', 'EXTERNAL_REFS', 'schema/fulfillment'),
+      tag('PLAN_INFORMATION', 'Plan Information', null, 'schema/item'),
+      tag('CONSUMER_TNC', 'Consumer Terms & Conditions', 'PLAN_INFORMATION', 'schema/item'),
+      tag('PLAN_IDENTIFIERS', 'Plan Identifiers', null, 'schema/item'),
+      tag('ISIN', 'ISIN', 'PLAN_IDENTIFIERS', 'schema/item'),
+      tag('RTA_IDENTIFIER', 'RTA Identifier', 'PLAN_IDENTIFIERS', 'schema/item'),
+      tag('AMFI_IDENTIFIER', 'AMFI Identifier', 'PLAN_IDENTIFIERS', 'schema/item'),
+      tag('PLAN_OPTIONS', 'Plan Options', null, 'schema/item'),
+      tag('PLAN', 'Plan', 'PLAN_OPTIONS', 'schema/item'),
+      tag('OPTION', 'Option', 'PLAN_OPTIONS', 'schema/item'),
+      tag('IDCW_OPTION', 'IDCW Option', 'PLAN_OPTIONS', 'schema/item'),
+      tag('SOURCE_BANK_ACCOUNT', 'Source bank account', null, 'schema/payment'),
+      tag('ACCOUNT_TYPE', 'Account Type', 'SOURCE_BANK_ACCOUNT', 'schema/payment'),
+      tag('PAYMENT_METHOD', 'Payment Method', null, 'schema/payment'),
+      tag('MODE', 'Payment mode', 'PAYMENT_METHOD', 'schema/payment'),
+      tag('AUTH', 'Payment authorisation', 'PAYMENT_METHOD', 'capabilities/upi-autopay'),
+      tag('MANDATE_LIMIT', 'Mandate limit (must be below 100000)', 'PAYMENT_METHOD', 'capabilities/upi-autopay#autopay-limit'),
+      tag('MANDATE_IDENTIFIER', 'Mandate identifier', 'PAYMENT_METHOD', 'capabilities/upi-autopay'),
+      tag('MASKED_BANK_ACCOUNT_NUMBER', 'Masked bank account number', 'PAYMENT_METHOD', 'capabilities/upi-autopay'),
+      tag('BANK_ACCOUNT_NAME', 'Bank account name', 'PAYMENT_METHOD', 'capabilities/upi-autopay'),
+      tag('BANK_NAME', 'Bank name', 'PAYMENT_METHOD', 'capabilities/upi-autopay'),
+    ],
+  },
+  {
+    name: 'ref_ack_status',
+    endpoints: ['every action call and on_action callback'], field: 'message.ack.status',
+    sources: [`${POA}/api/ack`],
+    values: [['ACK', 'Accepted; on_action callback will follow'], ['NACK', 'Rejected; no callback will follow']],
+  },
+  {
+    name: 'ref_amc_master',
+    endpoints: ['/on_search'], field: 'item.creator.descriptor.name',
+    sources: [`${POA}/capabilities#available-mutual-funds`, SAME_DAY],
+    note: 'Names as on the capabilities page. The docs give no AMC codes. Same-day fields come from the settlement-TATs table, which covers 21 of the 29.',
+    values: [
+      amc('360 ONE Mutual Fund', false, [KOTAK, ICICI, IDFC, INDUS, 'Axis Bank Ltd']),
+      amc('Abakkus Mutual Fund', true, [KOTAK, SBI, AXIS, ICICI]),
+      amc('Aditya Birla Sun Life Mutual Fund', true, [HDFC, IDFC, KOTAK, SBI, AXIS, ICICI, YES]),
+      amc('Axis Mutual Fund', true, [KOTAK, HDFC, AXIS, ICICI, IDBI, YES, IDFC, SBI]),
+      amc('Bandhan Mutual Fund', false, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('Canara Robeco Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, 'Canara Bank', INDUS, YES, IDFC]),
+      amc('CapitalMind Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, YES]),
+      amc('DSP Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, INDUS, YES, IDFC]),
+      amc('Edelweiss Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, YES, IDFC]),
+      amc('HDFC Mutual Fund', true, [KOTAK, HDFC, ICICI, IDBI, IDFC, SBI, AXIS, YES]),
+      amc('Helios Mutual Fund'),
+      amc('HSBC Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES]),
+      amc('ICICI Prudential Mutual Fund', true, [SBI, HDFC, AXIS, ICICI, YES]),
+      amc('Invesco Mutual Fund', false, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('JM Financial Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('Kotak Mahindra Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('Mirae Asset Mutual Fund'),
+      amc('Motilal Oswal Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, INDUS, YES]),
+      amc('Navi Mutual Fund'),
+      amc('Nippon India Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('PGIM India Mutual Fund'),
+      amc('Quant Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDFC]),
+      amc('Quantum Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('Tata Mutual Fund'),
+      amc('The Wealth Company Mutual Fund', true, [HDFC, AXIS, ICICI]),
+      amc('Trust Mutual Fund'),
+      amc('UTI Mutual Fund', true, [KOTAK, SBI, HDFC, AXIS, ICICI, IDBI, INDUS, YES, IDFC]),
+      amc('WhiteOak Capital Mutual Fund', false, [KOTAK, SBI, HDFC, AXIS, ICICI, INDUS, YES, IDFC]),
+      amc('Zerodha Mutual Fund'),
+    ],
+  },
+  {
+    name: 'ref_bank_master', key: 'ifsc_prefix',
+    endpoints: ['/select', '/init (payment)'], field: 'payment bank / mandate bank',
+    sources: [`${POA}/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks`],
+    note: 'Netbanking = basket-order lumpsum netbanking; eNACH = mandate authorisation via netbanking. UPI works with all UPI banks. The page also lists "The National Co-op Bank Ltd" under SRCB (Saraswat\'s IFSC prefix): left out as a page error.',
+    values: [
+      bank('Airtel Payments Bank Ltd', 'AIRP', false, true), bank('Andhra Pragathi Grameena Bank', 'APGB', false, true),
+      bank('AU Small Finance Bank', 'AUBL', true, true), bank('Axis Bank', 'UTIB', true, true),
+      bank('Bandhan Bank', 'BDBL', true, true), bank('Bank of Baroda - Retail', 'BARB', true, true),
+      bank('Bank of India - Retail', 'BKID', true, false), bank('Bank of Maharashtra', 'MAHB', true, true),
+      bank('Canara Bank', 'CNRB', true, true), bank('Capital Small Finance Bank Ltd', 'CLBL', true, false),
+      bank('Central Bank of India', 'CBIN', true, true), bank('Citi Bank', 'CITI', false, true),
+      bank('City Union Bank', 'CIUB', true, true), bank('Cosmos Bank', 'COSB', true, true),
+      bank('CSB Bank Ltd', 'CSBK', false, true), bank('DBS Bank India Ltd', 'DBSS', false, true),
+      bank('DCB Bank Ltd', 'DCBL', false, true), bank('Deutsche Bank', 'DEUT', true, true),
+      bank('Dhanalaxmi Bank', 'DLXB', true, true), bank('Equitas Small Finance Bank Ltd', 'ESFB', false, true),
+      bank('ESAF Small Finance Bank Ltd', 'ESMF', false, true), bank('Federal Bank', 'FDRL', true, true),
+      bank('Gujarat State Cooperative Bank', 'GSCB', true, false), bank('HDFC Bank', 'HDFC', true, true),
+      bank('HSBC', 'HSBC', true, true), bank('ICICI Bank', 'ICIC', true, true),
+      bank('IDBI Bank', 'IBKL', true, true), bank('IDFC Bank', 'IDFB', true, true),
+      bank('Indian Bank', 'IDIB', true, true), bank('Indian Overseas Bank', 'IOBA', true, true),
+      bank('IndusInd Bank', 'INDB', true, true), bank('Jana Small Finance Bank', 'JSFB', true, true),
+      bank('Jio Payments Bank Ltd', 'JIOP', false, true), bank('Karnataka Bank Ltd', 'KARB', false, true),
+      bank('Karnataka Vikas Grameena Bank', 'KVGB', false, true), bank('Karur Vysya Bank Ltd', 'KVBL', true, true),
+      bank('Kerala Gramin Bank', 'KLGB', true, false), bank('Kotak Mahindra Bank', 'KKBK', true, true),
+      bank('NSDL Payments Bank Ltd', 'NSPB', false, true), bank('Paytm Payments Bank Ltd', 'PYTM', false, true),
+      bank('Punjab and Sind Bank', 'PSIB', true, true), bank('Punjab National Bank', 'PUNB', true, true),
+      bank('RBL Bank Ltd', 'RATN', false, true), bank('Saraswat Bank', 'SRCB', true, false),
+      bank('SBM Bank', 'STCB', true, true), bank('South Indian Bank', 'SIBL', true, true),
+      bank('Standard Chartered Bank', 'SCBL', true, true), bank('State Bank of India', 'SBIN', false, true),
+      bank('Surat Bank', 'SPCB', true, false), bank('Suryoday Small Finance Bank Ltd', 'SURY', false, true),
+      bank('Sutex Bank', 'SUTB', true, false), bank('Tamilnad Mercantile Bank Ltd', 'TMBL', false, true),
+      bank('The Akola Urban Co-op Bank Ltd', 'TAUB', false, true), bank('The Jammu and Kashmir Bank Ltd', 'JAKA', false, true),
+      bank('The Varachha Co-op Bank Ltd', 'VARA', false, true), bank('UCO Bank', 'UCBA', true, true),
+      bank('Ujjivan Bank', 'UJVN', true, true), bank('Union Bank of India', 'UBIN', true, true),
+      bank('Utkarsh Bank', 'UTKS', true, false), bank('Yes Bank', 'YESB', true, true),
+    ],
+  },
+  {
+    name: 'ref_upi_app',
+    endpoints: ['/on_init (UPI URI in payment)'], field: 'UPI URI scheme prefix',
+    sources: [`${POA}/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats`, `${POA}/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats-for-autopay-authorisation`],
+    note: 'Only the specific UPI apps the docs list. The docs give no API value, so only the name is stored. Replace upi:// in a payment link with the app prefix to open that app.',
+    values: [
+      { description: 'PhonePe', lumpsum_uri_prefix: 'phonepe://pay?', autopay_uri_prefix: 'phonepe://mandate?' },
+      { description: 'Google Pay', lumpsum_uri_prefix: 'tez://upi/pay?', autopay_uri_prefix: 'tez://upi/mandate?' },
+      { description: 'Paytm', lumpsum_uri_prefix: 'paytmmp://pay?', autopay_uri_prefix: 'paytmmp://mandate?' },
+      { description: 'Navi', lumpsum_uri_prefix: 'navipay://pay?', autopay_uri_prefix: 'navipay://mandate?' },
+      { description: 'Super.money', lumpsum_uri_prefix: 'super://pay?', autopay_uri_prefix: 'super://mandate?' },
+      { description: 'CRED', lumpsum_uri_prefix: 'credpay://upi/pay?', autopay_uri_prefix: 'credpay://upi/mandate?' },
+      { description: 'BHIM', lumpsum_uri_prefix: 'bhim://pay?', autopay_uri_prefix: 'bhim://mandate?' },
+      { description: 'Amazon Pay', lumpsum_uri_prefix: 'amazonpay://upi/pay?', autopay_uri_prefix: null },
+    ],
+  },
+
+  // ── Pre-verification ───────────────────────────────────────────────────────────
+  {
+    name: 'ref_pre_verification_status',
+    endpoints: PV, field: 'status',
+    sources: [`${POA}/additional-apis/pre-verifications#pre-verification-object-parameters`],
+    values: [['accepted', 'Accepted, in progress'], ['completed', 'Completed']],
+  },
+  {
+    name: 'ref_verification_status',
+    endpoints: PV, field: 'readiness / name / pan / date_of_birth / bank_accounts[] .status',
+    sources: [`${POA}/additional-apis/pre-verifications#readiness-hash`],
+    values: [['verified', 'Verified, investor can proceed'], ['failed', 'Failed, see code']],
+  },
+  {
+    name: 'ref_readiness_code',
+    endpoints: PV, field: 'readiness.code',
+    sources: [`${POA}/additional-apis/pre-verifications#readiness-hash`],
+    values: [
+      ['kyc_unavailable', 'No KYC record at KRA'], ['kyc_onhold', 'KYC on hold at KRA'],
+      ['kyc_rejected', 'KYC rejected'], ['kyc_deactivated', 'KYC permanently deactivated'],
+      ['kyc_legacy', 'KYC under older norms only'], ['kyc_underprocess', 'KYC under process at KRA'],
+      ['kyc_incomplete', 'KYC incomplete (Aadhaar/PAN link, email or phone missing)'],
+      ['unknown', 'Non-compliant, reason unknown'], ['upstream_error', 'Error contacting upstream'],
+    ],
+  },
+  {
+    name: 'ref_pan_code',
+    endpoints: PV, field: 'pan.code',
+    sources: [`${POA}/additional-apis/pre-verifications#pan-hash`],
+    values: [['invalid', 'PAN invalid or non-existent'], ['aadhaar_not_linked', 'Aadhaar not seeded with PAN'], ['upstream_error', 'Error contacting upstream']],
+  },
+  {
+    name: 'ref_name_dob_code',
+    endpoints: PV, field: 'name.code, date_of_birth.code',
+    sources: [`${POA}/additional-apis/pre-verifications#name-hash`, `${POA}/additional-apis/pre-verifications#date-of-birth-hash`],
+    values: [['mismatch', 'Does not match PAN records'], ['upstream_error', 'Error contacting upstream']],
+  },
+  {
+    name: 'ref_bank_verification_code',
+    endpoints: PV, field: 'bank_accounts[].code',
+    sources: [`${POA}/additional-apis/pre-verifications#bank-accounts-hash`],
+    values: [
+      ['bank_verification_failed', 'Verification failed'], ['bank_account_proof_required', 'Manual verification needs bank proof'],
+      ['low_confidence', 'Account details do not match investor'], ['uncertain', 'Uncertain, eligible for manual verification'],
+    ],
+  },
+  {
+    name: 'ref_bank_account_type',
+    endpoints: ['POST /poa/pre_verifications'], field: 'bank_accounts[].value.account_type',
+    sources: [`${POA}/additional-apis/pre-verifications#bank-account-hash`],
+    note: 'Case-sensitive. Transactions use SAVINGS in payment tags (schema/payment).',
+    values: [['savings', 'Savings'], ['current', 'Current'], ['nre_savings', 'NRE Savings'], ['nro_savings', 'NRO Savings']],
+  },
+
+  // ── KYC forms ──────────────────────────────────────────────────────────────────
+  {
+    name: 'ref_kyc_form_type',
+    endpoints: KYC, field: 'type',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`],
+    values: [['fresh', 'Fresh KYC'], ['modify', 'Modify KYC']],
+  },
+  {
+    name: 'ref_kyc_form_status',
+    endpoints: KYC, field: 'status',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`],
+    values: [
+      ['under_review', 'Under review'], ['created', 'Created'], ['awaiting_esign', 'Awaiting e-sign'],
+      ['awaiting_submission', 'Awaiting submission'], ['submitted', 'Submitted'], ['failed', 'Failed'], ['expired', 'Expired'],
+    ],
+  },
+  {
+    name: 'ref_kra_kyc_status',
+    endpoints: ['POST /poa/kyc_forms'], field: "investor's KYC status at KRA (eligibility check)",
+    sources: [`${POA}/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility`],
+    values: [
+      { api_value: 'unavailable', description: 'Unavailable', allows: ['fresh'] },
+      { api_value: 'validated', description: 'Validated', allows: ['modify'] },
+      { api_value: 'verified', description: 'Verified', allows: ['modify'] },
+      { api_value: 'registered', description: 'Registered', allows: ['modify'] },
+      { api_value: 'onhold', description: 'On hold', allows: ['modify'] },
+    ],
+  },
+  {
+    name: 'ref_residential_status',
+    endpoints: KYC, field: 'residential_status',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`],
+    values: [['resident', 'Resident']],
+  },
+  {
+    name: 'ref_gender',
+    endpoints: [...KYC, 'GET /v2/customer_data_lookups/:id'], field: 'gender',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`, `${POA}/additional-apis/lookups#data-hash`],
+    values: [['male', 'Male'], ['female', 'Female'], ['transgender', 'Transgender']],
+  },
+  {
+    name: 'ref_marital_status',
+    endpoints: KYC, field: 'marital_status',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`],
+    values: [['married', 'Married'], ['unmarried', 'Unmarried'], ['others', 'Others']],
+  },
+  {
+    name: 'ref_occupation',
+    endpoints: [...KYC, 'GET /v2/customer_data_lookups/:id'], field: 'occupation_type (KYC), data.occupation (lookup)',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`, `${POA}/additional-apis/lookups#data-hash`],
+    note: 'Values as the KYC form spells them (housewife). The lookup API spells it house_wife; we don\'t use that API.',
+    values: [
+      ['business', 'Business'], ['professional', 'Professional'], ['retired', 'Retired'],
+      ['housewife', 'Housewife'],
+      ['student', 'Student'], ['public_sector_service', 'Public sector service'], ['private_sector_service', 'Private sector service'],
+      ['government_service', 'Government service'], ['agriculture', 'Agriculture'], ['doctor', 'Doctor'],
+      ['forex_dealer', 'Forex dealer'], ['service', 'Service'], ['others', 'Others'],
+    ],
+  },
+  {
+    name: 'ref_income_slab',
+    endpoints: [...KYC, 'GET /v2/customer_data_lookups/:id'], field: 'income_slab',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`, `${POA}/additional-apis/lookups#data-hash`],
+    values: [
+      ['upto_1lakh', 'Up to ₹1 lakh'], ['above_1lakh_upto_5lakh', '₹1 lakh - ₹5 lakh'], ['above_5lakh_upto_10lakh', '₹5 lakh - ₹10 lakh'],
+      ['above_10lakh_upto_25lakh', '₹10 lakh - ₹25 lakh'], ['above_25lakh_upto_1cr', '₹25 lakh - ₹1 crore'], ['above_1cr', 'Above ₹1 crore'],
+    ],
+  },
+  {
+    name: 'ref_pep_status',
+    endpoints: KYC, field: 'pep_details',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`],
+    values: [['pep', 'Politically exposed'], ['related_pep', 'Related to a politically exposed person'], ['no_exposure', 'No political exposure']],
+  },
+  {
+    name: 'ref_proof_type',
+    endpoints: KYC, field: 'identity.proof_type, address.proof_type',
+    sources: [`${POA}/additional-apis/kyc-forms#kyc-form-object-parameters`],
+    values: [['aadhaar', 'Aadhaar']],
+  },
+  {
+    name: 'ref_proof_fetch_status',
+    endpoints: [...KYC, 'POST /poa/kyc_forms/:id/retry_proof_details_fetch'], field: 'proof_details.status',
+    sources: [`${POA}/additional-apis/kyc-forms#proof-details-hash`],
+    values: [['pending', 'Pending'], ['fetched', 'Fetched'], ['failed', 'Failed']],
+  },
+
+  // ── Lookups ──────────────────────────────────────────────────────────
+  {
+    name: 'ref_lookup_status',
+    endpoints: ['POST/GET /v2/bank_account_lookups', 'POST/GET /v2/customer_data_lookups'], field: 'status',
+    sources: [`${POA}/additional-apis/lookups#bank-account-lookup-object`, `${POA}/additional-apis/lookups#customer-data-lookup-object`],
+    note: 'The table says successful, but the sample objects show "success".',
+    values: [['pending', 'Pending'], ['successful', 'Successful'], ['failed', 'Failed']],
+  },
+]

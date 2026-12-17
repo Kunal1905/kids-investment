@@ -1,0 +1,28 @@
+{
+  "collection": "ref_investor_type",
+  "key": "description",
+  "endpoints": [],
+  "field": "(capabilities list, not an API field)",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities#investor-types"
+  ],
+  "complete": true,
+  "note": "The docs list these in prose only, with no API value, so only the name is stored.",
+  "documents": [
+    {
+      "description": "NRI - Non-Repatriation (NRO)",
+      "holding_pattern": "SINGLE",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#investor-types"
+    },
+    {
+      "description": "NRI - Repatriation (NRE)",
+      "holding_pattern": "SINGLE",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#investor-types"
+    },
+    {
+      "description": "Resident Indian (Individual)",
+      "holding_pattern": "SINGLE",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#investor-types"
+    }
+  ]
+}

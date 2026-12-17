@@ -1,0 +1,32 @@
+{
+  "collection": "ref_pep_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id"
+  ],
+  "field": "pep_details",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "no_exposure",
+      "description": "No political exposure",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "pep",
+      "description": "Politically exposed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "related_pep",
+      "description": "Related to a politically exposed person",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "collection": "ref_item_type",
+  "key": "api_value",
+  "endpoints": [
+    "/on_search"
+  ],
+  "field": "item.descriptor.code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/item"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "SCHEME",
+      "description": "Scheme",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "SCHEME_PLAN",
+      "description": "Scheme plan",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    }
+  ]
+}

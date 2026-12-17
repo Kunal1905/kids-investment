@@ -1,0 +1,42 @@
+{
+  "collection": "ref_payment_status",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "payment.status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/payment#states",
+    "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment"
+  ],
+  "complete": true,
+  "note": "The POA page links to the ONDC page for this list. NOT-PAID means pending.",
+  "documents": [
+    {
+      "api_value": "FAILED",
+      "description": "Failed",
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment"
+    },
+    {
+      "api_value": "NOT-PAID",
+      "description": "Not paid (pending)",
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment"
+    },
+    {
+      "api_value": "PAID",
+      "description": "Paid",
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "collection": "ref_upi_app",
+  "key": "description",
+  "endpoints": [
+    "/on_init (UPI URI in payment)"
+  ],
+  "field": "UPI URI scheme prefix",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats",
+    "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats-for-autopay-authorisation"
+  ],
+  "complete": true,
+  "note": "Only the specific UPI apps the docs list. The docs give no API value, so only the name is stored. Replace upi:// in a payment link with the app prefix to open that app.",
+  "documents": [
+    {
+      "description": "Amazon Pay",
+      "lumpsum_uri_prefix": "amazonpay://upi/pay?",
+      "autopay_uri_prefix": null,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "BHIM",
+      "lumpsum_uri_prefix": "bhim://pay?",
+      "autopay_uri_prefix": "bhim://mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "CRED",
+      "lumpsum_uri_prefix": "credpay://upi/pay?",
+      "autopay_uri_prefix": "credpay://upi/mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "Google Pay",
+      "lumpsum_uri_prefix": "tez://upi/pay?",
+      "autopay_uri_prefix": "tez://upi/mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "Navi",
+      "lumpsum_uri_prefix": "navipay://pay?",
+      "autopay_uri_prefix": "navipay://mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "Paytm",
+      "lumpsum_uri_prefix": "paytmmp://pay?",
+      "autopay_uri_prefix": "paytmmp://mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "PhonePe",
+      "lumpsum_uri_prefix": "phonepe://pay?",
+      "autopay_uri_prefix": "phonepe://mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    },
+    {
+      "description": "Super.money",
+      "lumpsum_uri_prefix": "super://pay?",
+      "autopay_uri_prefix": "super://mandate?",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/UPI_URI_usage#app-specific-upi-uri-formats"
+    }
+  ]
+}

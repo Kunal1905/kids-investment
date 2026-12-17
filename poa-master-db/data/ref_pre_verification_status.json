@@ -1,0 +1,26 @@
+{
+  "collection": "ref_pre_verification_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications",
+    "GET /poa/pre_verifications/:id"
+  ],
+  "field": "status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pre-verification-object-parameters"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "accepted",
+      "description": "Accepted, in progress",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pre-verification-object-parameters"
+    },
+    {
+      "api_value": "completed",
+      "description": "Completed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pre-verification-object-parameters"
+    }
+  ]
+}

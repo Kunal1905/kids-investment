@@ -1,0 +1,13 @@
+{
+  "name": "poa-master-db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-data.mjs",
+    "seed": "node seed.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "mongodb": "^6.10.0"
+  }
+}

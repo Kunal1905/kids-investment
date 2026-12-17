@@ -1,0 +1,27 @@
+{
+  "collection": "ref_name_dob_code",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications",
+    "GET /poa/pre_verifications/:id"
+  ],
+  "field": "name.code, date_of_birth.code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#name-hash",
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#date-of-birth-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "mismatch",
+      "description": "Does not match PAN records",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#name-hash"
+    },
+    {
+      "api_value": "upstream_error",
+      "description": "Error contacting upstream",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#name-hash"
+    }
+  ]
+}

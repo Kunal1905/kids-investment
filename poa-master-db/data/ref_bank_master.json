@@ -1,0 +1,436 @@
+{
+  "collection": "ref_bank_master",
+  "key": "ifsc_prefix",
+  "endpoints": [
+    "/select",
+    "/init (payment)"
+  ],
+  "field": "payment bank / mandate bank",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+  ],
+  "complete": true,
+  "note": "Netbanking = basket-order lumpsum netbanking; eNACH = mandate authorisation via netbanking. UPI works with all UPI banks. The page also lists \"The National Co-op Bank Ltd\" under SRCB (Saraswat's IFSC prefix): left out as a page error.",
+  "documents": [
+    {
+      "description": "Airtel Payments Bank Ltd",
+      "ifsc_prefix": "AIRP",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Andhra Pragathi Grameena Bank",
+      "ifsc_prefix": "APGB",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "AU Small Finance Bank",
+      "ifsc_prefix": "AUBL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Axis Bank",
+      "ifsc_prefix": "UTIB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Bandhan Bank",
+      "ifsc_prefix": "BDBL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Bank of Baroda - Retail",
+      "ifsc_prefix": "BARB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Bank of India - Retail",
+      "ifsc_prefix": "BKID",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Bank of Maharashtra",
+      "ifsc_prefix": "MAHB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Canara Bank",
+      "ifsc_prefix": "CNRB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Capital Small Finance Bank Ltd",
+      "ifsc_prefix": "CLBL",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Central Bank of India",
+      "ifsc_prefix": "CBIN",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Citi Bank",
+      "ifsc_prefix": "CITI",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "City Union Bank",
+      "ifsc_prefix": "CIUB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Cosmos Bank",
+      "ifsc_prefix": "COSB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "CSB Bank Ltd",
+      "ifsc_prefix": "CSBK",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "DBS Bank India Ltd",
+      "ifsc_prefix": "DBSS",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "DCB Bank Ltd",
+      "ifsc_prefix": "DCBL",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Deutsche Bank",
+      "ifsc_prefix": "DEUT",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Dhanalaxmi Bank",
+      "ifsc_prefix": "DLXB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Equitas Small Finance Bank Ltd",
+      "ifsc_prefix": "ESFB",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "ESAF Small Finance Bank Ltd",
+      "ifsc_prefix": "ESMF",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Federal Bank",
+      "ifsc_prefix": "FDRL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Gujarat State Cooperative Bank",
+      "ifsc_prefix": "GSCB",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "HDFC Bank",
+      "ifsc_prefix": "HDFC",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "HSBC",
+      "ifsc_prefix": "HSBC",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "ICICI Bank",
+      "ifsc_prefix": "ICIC",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "IDBI Bank",
+      "ifsc_prefix": "IBKL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "IDFC Bank",
+      "ifsc_prefix": "IDFB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Indian Bank",
+      "ifsc_prefix": "IDIB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Indian Overseas Bank",
+      "ifsc_prefix": "IOBA",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "IndusInd Bank",
+      "ifsc_prefix": "INDB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Jana Small Finance Bank",
+      "ifsc_prefix": "JSFB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Jio Payments Bank Ltd",
+      "ifsc_prefix": "JIOP",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Karnataka Bank Ltd",
+      "ifsc_prefix": "KARB",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Karnataka Vikas Grameena Bank",
+      "ifsc_prefix": "KVGB",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Karur Vysya Bank Ltd",
+      "ifsc_prefix": "KVBL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Kerala Gramin Bank",
+      "ifsc_prefix": "KLGB",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Kotak Mahindra Bank",
+      "ifsc_prefix": "KKBK",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "NSDL Payments Bank Ltd",
+      "ifsc_prefix": "NSPB",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Paytm Payments Bank Ltd",
+      "ifsc_prefix": "PYTM",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Punjab and Sind Bank",
+      "ifsc_prefix": "PSIB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Punjab National Bank",
+      "ifsc_prefix": "PUNB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "RBL Bank Ltd",
+      "ifsc_prefix": "RATN",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Saraswat Bank",
+      "ifsc_prefix": "SRCB",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "SBM Bank",
+      "ifsc_prefix": "STCB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "South Indian Bank",
+      "ifsc_prefix": "SIBL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Standard Chartered Bank",
+      "ifsc_prefix": "SCBL",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "State Bank of India",
+      "ifsc_prefix": "SBIN",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Surat Bank",
+      "ifsc_prefix": "SPCB",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Suryoday Small Finance Bank Ltd",
+      "ifsc_prefix": "SURY",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Sutex Bank",
+      "ifsc_prefix": "SUTB",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Tamilnad Mercantile Bank Ltd",
+      "ifsc_prefix": "TMBL",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "The Akola Urban Co-op Bank Ltd",
+      "ifsc_prefix": "TAUB",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "The Jammu and Kashmir Bank Ltd",
+      "ifsc_prefix": "JAKA",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "The Varachha Co-op Bank Ltd",
+      "ifsc_prefix": "VARA",
+      "netbanking_basket_orders": false,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "UCO Bank",
+      "ifsc_prefix": "UCBA",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Ujjivan Bank",
+      "ifsc_prefix": "UJVN",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Union Bank of India",
+      "ifsc_prefix": "UBIN",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Utkarsh Bank",
+      "ifsc_prefix": "UTKS",
+      "netbanking_basket_orders": true,
+      "enach": false,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    },
+    {
+      "description": "Yes Bank",
+      "ifsc_prefix": "YESB",
+      "netbanking_basket_orders": true,
+      "enach": true,
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/Payments/settlement-TATs#enach-and-basket-order-netbanking-supported-banks"
+    }
+  ]
+}

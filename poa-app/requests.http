@@ -1,0 +1,82 @@
+### Test sequence (VS Code REST Client / JetBrains HTTP client). Cookies are kept between requests.
+@base = http://localhost:3000
+
+### 1. Send OTP (the code is printed in the `npm run dev` terminal)
+POST {{base}}/api/auth/otp/send
+Content-Type: application/json
+
+{ "phone": "9876543210" }
+
+### 2. Verify OTP → creates the user, sets the session cookie
+POST {{base}}/api/auth/otp/verify
+Content-Type: application/json
+
+{ "phone": "9876543210", "otp": "123456" }
+
+### 3. Who am I / next step
+GET {{base}}/api/me
+
+### 4. Browse funds (no login needed)
+GET {{base}}/api/funds?q=flexi&limit=10
+
+### 5. Fund detail
+GET {{base}}/api/funds/INF000DEV001
+
+### 6. Dropdown values for the KYC form
+GET {{base}}/api/reference/ref_occupation
+
+### 7. Start KYC (sandbox: XXXPX3751X = already KYC'd, XXXPX3753X = not KYC'd)
+POST {{base}}/api/kyc/start
+Content-Type: application/json
+
+{ "pan": "ABCPK3751L", "name": "Sandbox Test Investor", "date_of_birth": "1990-01-15", "email": "investor@example.com", "consent": true }
+
+### 8. Poll the KYC check (repeat until next != wait_for_check)
+GET {{base}}/api/kyc/status
+
+### 9. Only if next = kyc_form: create the form
+POST {{base}}/api/kyc/form
+
+### 10. Fill the form (send what fields_needed asks for)
+PATCH {{base}}/api/kyc/form
+Content-Type: application/json
+
+{
+  "residential_status": "resident", "gender": "male", "marital_status": "unmarried", "father_name": "Father Name",
+  "occupation_type": "private_sector_service", "income_slab": "above_5lakh_upto_10lakh", "pep_details": "no_exposure",
+  "country_of_birth": "IN", "place_of_birth": "Mumbai", "citizenship_countries": ["IN"], "nationality_country": "IN",
+  "tax_residency_other_than_india": false, "geo_location": { "latitude": 19.076, "longitude": 72.8777 },
+  "declarations_accepted": true
+}
+
+### 11. Form status + DigiLocker / e-sign links
+GET {{base}}/api/kyc/form
+
+### 12. Upload signature
+POST {{base}}/api/kyc/form/signature
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="file"; filename="signature.png"
+Content-Type: image/png
+
+< ./signature.png
+--b--
+
+### 13. After e-sign / while the KRA is processing: re-check readiness
+POST {{base}}/api/kyc/recheck
+
+### 14. Add bank account (sandbox: ending 1193 verifies, 1515 fails)
+POST {{base}}/api/bank-accounts
+Content-Type: application/json
+
+{ "account_number": "50100123451193", "ifsc_code": "HDFC0001330", "account_type": "savings", "preferred_payment_mode": "NETBANKING", "consent": true }
+
+### 15. Poll bank verification (use the id from step 14) → user becomes READY
+GET {{base}}/api/bank-accounts/REPLACE_WITH_ID
+
+### 16. List bank accounts
+GET {{base}}/api/bank-accounts
+
+### 17. Log out
+POST {{base}}/api/auth/logout

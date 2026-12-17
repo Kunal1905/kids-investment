@@ -1,0 +1,86 @@
+{
+  "collection": "ref_fulfillment_type",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "fulfillment.type",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/fulfillment"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "LUMPSUM",
+      "description": "Lumpsum purchase",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "REDEMPTION",
+      "description": "Redemption",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SIP_INSTALMENT",
+      "description": "SIP instalment",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SIP",
+      "description": "SIP registration",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "STP_IN_INSTALMENT",
+      "description": "STP in instalment",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "STP_IN",
+      "description": "STP in registration",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "STP_OUT_INSTALMENT",
+      "description": "STP out instalment",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "STP_OUT",
+      "description": "STP out registration",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SWITCH_IN",
+      "description": "Switch in",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SWITCH_OUT",
+      "description": "Switch out",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SWP_INSTALMENT",
+      "description": "SWP instalment",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SWP",
+      "description": "SWP registration",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    }
+  ]
+}

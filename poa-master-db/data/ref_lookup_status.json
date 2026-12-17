@@ -1,0 +1,32 @@
+{
+  "collection": "ref_lookup_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST/GET /v2/bank_account_lookups",
+    "POST/GET /v2/customer_data_lookups"
+  ],
+  "field": "status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/lookups#bank-account-lookup-object",
+    "https://poa.cybrilla.com/docs/additional-apis/lookups#customer-data-lookup-object"
+  ],
+  "complete": true,
+  "note": "The table says successful, but the sample objects show \"success\".",
+  "documents": [
+    {
+      "api_value": "failed",
+      "description": "Failed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/lookups#bank-account-lookup-object"
+    },
+    {
+      "api_value": "pending",
+      "description": "Pending",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/lookups#bank-account-lookup-object"
+    },
+    {
+      "api_value": "successful",
+      "description": "Successful",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/lookups#bank-account-lookup-object"
+    }
+  ]
+}

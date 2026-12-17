@@ -1,0 +1,36 @@
+{
+  "collection": "ref_bank_verification_code",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications",
+    "GET /poa/pre_verifications/:id"
+  ],
+  "field": "bank_accounts[].code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-accounts-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "low_confidence",
+      "description": "Account details do not match investor",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-accounts-hash"
+    },
+    {
+      "api_value": "bank_account_proof_required",
+      "description": "Manual verification needs bank proof",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-accounts-hash"
+    },
+    {
+      "api_value": "uncertain",
+      "description": "Uncertain, eligible for manual verification",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-accounts-hash"
+    },
+    {
+      "api_value": "bank_verification_failed",
+      "description": "Verification failed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-accounts-hash"
+    }
+  ]
+}

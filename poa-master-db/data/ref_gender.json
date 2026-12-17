@@ -1,0 +1,34 @@
+{
+  "collection": "ref_gender",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id",
+    "GET /v2/customer_data_lookups/:id"
+  ],
+  "field": "gender",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters",
+    "https://poa.cybrilla.com/docs/additional-apis/lookups#data-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "female",
+      "description": "Female",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "male",
+      "description": "Male",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "transgender",
+      "description": "Transgender",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "collection": "ref_bank_account_type",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications"
+  ],
+  "field": "bank_accounts[].value.account_type",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-account-hash"
+  ],
+  "complete": true,
+  "note": "Case-sensitive. Transactions use SAVINGS in payment tags (schema/payment).",
+  "documents": [
+    {
+      "api_value": "current",
+      "description": "Current",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-account-hash"
+    },
+    {
+      "api_value": "nre_savings",
+      "description": "NRE Savings",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-account-hash"
+    },
+    {
+      "api_value": "nro_savings",
+      "description": "NRO Savings",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-account-hash"
+    },
+    {
+      "api_value": "savings",
+      "description": "Savings",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#bank-account-hash"
+    }
+  ]
+}

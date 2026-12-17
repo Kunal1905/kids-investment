@@ -1,0 +1,25 @@
+{
+  "collection": "ref_ack_status",
+  "key": "api_value",
+  "endpoints": [
+    "every action call and on_action callback"
+  ],
+  "field": "message.ack.status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/api/ack"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "ACK",
+      "description": "Accepted; on_action callback will follow",
+      "source_url": "https://poa.cybrilla.com/docs/api/ack"
+    },
+    {
+      "api_value": "NACK",
+      "description": "Rejected; no callback will follow",
+      "source_url": "https://poa.cybrilla.com/docs/api/ack"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "collection": "ref_residential_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id"
+  ],
+  "field": "residential_status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "resident",
+      "description": "Resident",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    }
+  ]
+}

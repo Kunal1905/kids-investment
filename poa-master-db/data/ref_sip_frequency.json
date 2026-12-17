@@ -1,0 +1,27 @@
+{
+  "collection": "ref_sip_frequency",
+  "key": "api_value",
+  "endpoints": [
+    "/on_search",
+    "/select"
+  ],
+  "field": "tags[THRESHOLDS].FREQUENCY, stops[].time.schedule.frequency",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities/sip-monthly#api",
+    "https://poa.cybrilla.com/docs/capabilities/sip-daily#api"
+  ],
+  "complete": true,
+  "note": "ISO 8601 durations. STP and SWP are monthly only (capabilities#folios-created-on-ondc).",
+  "documents": [
+    {
+      "api_value": "P1D",
+      "description": "Daily",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/sip-daily#api"
+    },
+    {
+      "api_value": "P1M",
+      "description": "Monthly",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/sip-monthly#api"
+    }
+  ]
+}

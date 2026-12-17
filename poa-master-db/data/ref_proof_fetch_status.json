@@ -1,0 +1,33 @@
+{
+  "collection": "ref_proof_fetch_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id",
+    "POST /poa/kyc_forms/:id/retry_proof_details_fetch"
+  ],
+  "field": "proof_details.status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#proof-details-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "failed",
+      "description": "Failed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#proof-details-hash"
+    },
+    {
+      "api_value": "fetched",
+      "description": "Fetched",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#proof-details-hash"
+    },
+    {
+      "api_value": "pending",
+      "description": "Pending",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#proof-details-hash"
+    }
+  ]
+}

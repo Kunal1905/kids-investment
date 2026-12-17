@@ -1,0 +1,36 @@
+{
+  "collection": "ref_quantity_unit",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "item.quantity.*.measure.unit",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/item"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "INR",
+      "description": "Amount (₹)",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "MF_UNITS",
+      "description": "Mutual fund units",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    }
+  ]
+}

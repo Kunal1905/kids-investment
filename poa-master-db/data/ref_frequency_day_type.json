@@ -1,0 +1,42 @@
+{
+  "collection": "ref_frequency_day_type",
+  "key": "api_value",
+  "endpoints": [
+    "/on_search",
+    "/select"
+  ],
+  "field": "tags[THRESHOLDS].FREQUENCY_DAY_TYPE",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities/sip-daily#debit-schedule"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "BUSINESS",
+      "description": "Business Day Daily (Mon-Fri)",
+      "debit_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/sip-daily#debit-schedule"
+    },
+    {
+      "api_value": "CALENDAR",
+      "description": "Calendar Day Daily (7 days a week)",
+      "debit_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/sip-daily#debit-schedule"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "collection": "ref_income_slab",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id",
+    "GET /v2/customer_data_lookups/:id"
+  ],
+  "field": "income_slab",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters",
+    "https://poa.cybrilla.com/docs/additional-apis/lookups#data-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "above_1lakh_upto_5lakh",
+      "description": "₹1 lakh - ₹5 lakh",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "above_5lakh_upto_10lakh",
+      "description": "₹5 lakh - ₹10 lakh",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "above_10lakh_upto_25lakh",
+      "description": "₹10 lakh - ₹25 lakh",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "above_25lakh_upto_1cr",
+      "description": "₹25 lakh - ₹1 crore",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "above_1cr",
+      "description": "Above ₹1 crore",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "upto_1lakh",
+      "description": "Up to ₹1 lakh",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    }
+  ]
+}

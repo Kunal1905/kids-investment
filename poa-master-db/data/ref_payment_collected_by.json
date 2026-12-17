@@ -1,0 +1,41 @@
+{
+  "collection": "ref_payment_collected_by",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "payment.collected_by",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/payment"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "BPP",
+      "description": "Collected by POA",
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    },
+    {
+      "api_value": "BAP",
+      "description": "Collected by the distributor",
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    },
+    {
+      "api_value": "CONSUMER",
+      "description": "Redemption payout to investor",
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    }
+  ]
+}

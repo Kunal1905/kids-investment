@@ -1,0 +1,26 @@
+{
+  "collection": "ref_verification_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications",
+    "GET /poa/pre_verifications/:id"
+  ],
+  "field": "readiness / name / pan / date_of_birth / bank_accounts[] .status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "failed",
+      "description": "Failed, see code",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "verified",
+      "description": "Verified, investor can proceed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    }
+  ]
+}

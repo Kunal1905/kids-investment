@@ -1,0 +1,36 @@
+{
+  "collection": "ref_quote_breakup",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "quote.breakup[].title",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/quote"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "INVESTMENT",
+      "description": "Investment amount",
+      "source_url": "https://poa.cybrilla.com/docs/schema/quote"
+    },
+    {
+      "api_value": "STAMP_DUTY",
+      "description": "Stamp duty",
+      "source_url": "https://poa.cybrilla.com/docs/schema/quote"
+    }
+  ]
+}

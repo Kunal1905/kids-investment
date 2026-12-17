@@ -1,0 +1,61 @@
+{
+  "collection": "ref_readiness_code",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications",
+    "GET /poa/pre_verifications/:id"
+  ],
+  "field": "readiness.code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "upstream_error",
+      "description": "Error contacting upstream",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_incomplete",
+      "description": "KYC incomplete (Aadhaar/PAN link, email or phone missing)",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_onhold",
+      "description": "KYC on hold at KRA",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_deactivated",
+      "description": "KYC permanently deactivated",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_rejected",
+      "description": "KYC rejected",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_legacy",
+      "description": "KYC under older norms only",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_underprocess",
+      "description": "KYC under process at KRA",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "kyc_unavailable",
+      "description": "No KYC record at KRA",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    },
+    {
+      "api_value": "unknown",
+      "description": "Non-compliant, reason unknown",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#readiness-hash"
+    }
+  ]
+}

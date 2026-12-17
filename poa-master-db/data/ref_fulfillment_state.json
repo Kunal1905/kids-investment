@@ -1,0 +1,93 @@
+{
+  "collection": "ref_fulfillment_state",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "fulfillment.state.descriptor.code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/fulfillment#states",
+    "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+  ],
+  "complete": true,
+  "note": "The POA page links to the ONDC page for this list.",
+  "documents": [
+    {
+      "api_value": "CANCELLED",
+      "description": "Cancelled",
+      "applies_to": [
+        "one_time",
+        "recurring"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "COMPLETED",
+      "description": "Completed",
+      "applies_to": [
+        "recurring"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "FAILED",
+      "description": "Failed",
+      "applies_to": [
+        "one_time"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "INITIATED",
+      "description": "Initiated",
+      "applies_to": [
+        "one_time"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "ONGOING",
+      "description": "Ongoing",
+      "applies_to": [
+        "recurring"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "PAUSED",
+      "description": "Paused",
+      "applies_to": [
+        "recurring"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "PENDING",
+      "description": "Pending",
+      "applies_to": [
+        "one_time",
+        "recurring"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    },
+    {
+      "api_value": "SUCCESSFUL",
+      "description": "Successful",
+      "applies_to": [
+        "one_time"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#fulfillment"
+    }
+  ]
+}

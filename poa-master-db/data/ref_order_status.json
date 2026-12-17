@@ -1,0 +1,78 @@
+{
+  "collection": "ref_order_status",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "order.status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/order",
+    "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#order"
+  ],
+  "complete": true,
+  "note": "The POA Order page lists CREATED, ACCEPTED, COMPLETED, FAILED. The ONDC page it links to lists CREATED, ACCEPTED, REJECTED, CANCELLED, COMPLETED. Both kept; `listed_on` says where each comes from.",
+  "documents": [
+    {
+      "api_value": "ACCEPTED",
+      "description": "Accepted",
+      "listed_on": [
+        "poa",
+        "ondc"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "CANCELLED",
+      "description": "Cancelled",
+      "listed_on": [
+        "ondc"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#order"
+    },
+    {
+      "api_value": "COMPLETED",
+      "description": "Completed",
+      "listed_on": [
+        "poa",
+        "ondc"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "CREATED",
+      "description": "Created",
+      "listed_on": [
+        "poa",
+        "ondc"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "FAILED",
+      "description": "Failed",
+      "listed_on": [
+        "poa"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "REJECTED",
+      "description": "Rejected",
+      "listed_on": [
+        "ondc"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#order"
+    }
+  ]
+}

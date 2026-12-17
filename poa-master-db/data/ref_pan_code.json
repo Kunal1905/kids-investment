@@ -1,0 +1,31 @@
+{
+  "collection": "ref_pan_code",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/pre_verifications",
+    "GET /poa/pre_verifications/:id"
+  ],
+  "field": "pan.code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pan-hash"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "aadhaar_not_linked",
+      "description": "Aadhaar not seeded with PAN",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pan-hash"
+    },
+    {
+      "api_value": "upstream_error",
+      "description": "Error contacting upstream",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pan-hash"
+    },
+    {
+      "api_value": "invalid",
+      "description": "PAN invalid or non-existent",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/pre-verifications#pan-hash"
+    }
+  ]
+}

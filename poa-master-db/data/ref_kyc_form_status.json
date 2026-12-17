@@ -1,0 +1,52 @@
+{
+  "collection": "ref_kyc_form_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms",
+    "PATCH /poa/kyc_forms",
+    "GET /poa/kyc_forms/:id"
+  ],
+  "field": "status",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "awaiting_esign",
+      "description": "Awaiting e-sign",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "awaiting_submission",
+      "description": "Awaiting submission",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "created",
+      "description": "Created",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "expired",
+      "description": "Expired",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "failed",
+      "description": "Failed",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "submitted",
+      "description": "Submitted",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    },
+    {
+      "api_value": "under_review",
+      "description": "Under review",
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters"
+    }
+  ]
+}

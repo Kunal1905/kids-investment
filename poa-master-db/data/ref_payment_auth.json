@@ -1,0 +1,78 @@
+{
+  "collection": "ref_payment_auth",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "payment.tags[PAYMENT_METHOD].AUTH",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/capabilities/upi-autopay",
+    "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment-methods"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "AADHAAR",
+      "description": "Mandate via Aadhaar",
+      "applies_to_modes": [
+        "NACH"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment-methods"
+    },
+    {
+      "api_value": "DEBIT_CARD",
+      "description": "Mandate via debit card",
+      "applies_to_modes": [
+        "NACH"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment-methods"
+    },
+    {
+      "api_value": "NETBANKING",
+      "description": "Mandate via net banking",
+      "applies_to_modes": [
+        "NACH"
+      ],
+      "source_url": "https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/lifecycle-and-states.md#payment-methods"
+    },
+    {
+      "api_value": "COLLECT",
+      "description": "UPI collect request",
+      "applies_to_modes": [
+        "UPI",
+        "UPI_AUTOPAY"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay#collect-flow"
+    },
+    {
+      "api_value": "URI",
+      "description": "UPI intent / QR link",
+      "applies_to_modes": [
+        "UPI",
+        "UPI_AUTOPAY"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay#intent-qr-flow"
+    },
+    {
+      "api_value": "EXISTING_MANDATE",
+      "description": "Use a registered mandate",
+      "applies_to_modes": [
+        "UPI_AUTOPAY",
+        "NACH"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "collection": "ref_scheme_plan_type",
+  "key": "api_value",
+  "endpoints": [
+    "/on_search"
+  ],
+  "field": "item.tags[PLAN_OPTIONS].PLAN",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/item",
+    "https://poa.cybrilla.com/docs/capabilities#scheme-types"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "DIRECT",
+      "description": "Direct (for RIAs)",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities#scheme-types"
+    },
+    {
+      "api_value": "REGULAR",
+      "description": "Regular (for ARN holders)",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    }
+  ]
+}

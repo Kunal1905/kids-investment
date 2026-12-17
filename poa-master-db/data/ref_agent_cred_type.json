@@ -1,0 +1,48 @@
+{
+  "collection": "ref_agent_cred_type",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "fulfillment.agent.organization.creds[].type, agent.person.id prefix",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/api#discovery",
+    "https://poa.cybrilla.com/docs/schema/fulfillment",
+    "https://poa.cybrilla.com/docs/capabilities#transaction-attribution"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "ARN",
+      "description": "Distributor ARN",
+      "source_url": "https://poa.cybrilla.com/docs/api#discovery"
+    },
+    {
+      "api_value": "RIA",
+      "description": "Registered Investment Adviser",
+      "source_url": "https://poa.cybrilla.com/docs/api#discovery"
+    },
+    {
+      "api_value": "EUIN",
+      "description": "Relationship manager EUIN (sent as agent.person.id \"euin:...\")",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SUB_BROKER_ARN",
+      "description": "Sub-broker ARN",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    }
+  ]
+}

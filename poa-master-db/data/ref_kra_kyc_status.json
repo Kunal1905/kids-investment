@@ -1,0 +1,55 @@
+{
+  "collection": "ref_kra_kyc_status",
+  "key": "api_value",
+  "endpoints": [
+    "POST /poa/kyc_forms"
+  ],
+  "field": "investor's KYC status at KRA (eligibility check)",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "onhold",
+      "description": "On hold",
+      "allows": [
+        "modify"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility"
+    },
+    {
+      "api_value": "registered",
+      "description": "Registered",
+      "allows": [
+        "modify"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility"
+    },
+    {
+      "api_value": "unavailable",
+      "description": "Unavailable",
+      "allows": [
+        "fresh"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility"
+    },
+    {
+      "api_value": "validated",
+      "description": "Validated",
+      "allows": [
+        "modify"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility"
+    },
+    {
+      "api_value": "verified",
+      "description": "Verified",
+      "allows": [
+        "modify"
+      ],
+      "source_url": "https://poa.cybrilla.com/docs/additional-apis/kyc-forms#note-on-kyc-form-reviewing-the-investors-eligibility"
+    }
+  ]
+}

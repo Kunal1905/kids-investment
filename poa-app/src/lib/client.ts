@@ -1,0 +1,155 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
+
+// Browser-side helpers for calling our own /api routes. The session cookie is sent automatically (same origin).
+
+export type ApiFailure = { status: number; code: string; message: string; details?: unknown }
+
+export async function api<T = unknown>(path: string, init: { method?: string; json?: unknown; form?: FormData } = {}): Promise<T> {
+  const res = await fetch(path, {
+    method: init.method ?? (init.json !== undefined || init.form ? 'POST' : 'GET'),
+    headers: init.json !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: init.form ?? (init.json !== undefined ? JSON.stringify(init.json) : undefined),
+    cache: 'no-store',
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const err = data?.error ?? {}
+    throw { status: res.status, code: err.code ?? 'error', message: err.message ?? `Request failed (${res.status})`, details: err.details } as ApiFailure
+  }
+  return data as T
+}
+
+export const errorText = (e: unknown) => {
+  const failure = e as ApiFailure
+  if (!failure?.message) return 'Something went wrong'
+  // Keep POA's validation details visible so the user can correct the actual rejected fields.
+  if (failure.code === 'poa_rejected' && failure.details) {
+    const details = typeof failure.details === 'string' ? failure.details : JSON.stringify(failure.details)
+    if (details && details !== '{}' && details !== '[]') return `${failure.message}: ${details}`
+  }
+  return failure.message
+}
+
+/** Field errors from a 400 validation_failed response, e.g. { pan: ['PAN looks like …'] }. */
+export const fieldErrors = (e: unknown): Record<string, string[]> =>
+  (e as ApiFailure)?.code === 'validation_failed' ? ((e as ApiFailure).details as Record<string, string[]>) ?? {} : {}
+
+export type Me = {
+  id: string
+  phone: string
+  onboarding_stage: 'PHONE_VERIFIED' | 'KYC_STARTED' | 'KYC_SUBMITTED' | 'KYC_VERIFIED' | 'READY'
+  kyc_status: string
+  kyc_readiness_code: string | null
+  pan: string | null
+  name: string | null
+  date_of_birth: string | null
+  email: string | null
+  has_bank_account: boolean
+  can_invest: boolean
+}
+
+/** The logged-in user. `required` sends logged-out visitors to /login. */
+export function useMe({ required = true } = {}) {
+  const router = useRouter()
+  const [me, setMe] = useState<Me | null>(null)
+  const [loading, setLoading] = useState(true)
+  const load = useCallback(() => api<{ user: Me }>('/api/me').then(
+    (data) => { setMe(data.user); setLoading(false) },
+    (e) => { setMe(null); setLoading(false); if (required && (e as ApiFailure).status === 401) router.replace('/login') },
+  ), [required, router])
+  useEffect(() => {
+    let alive = true
+    api<{ user: Me }>('/api/me').then(
+      (data) => { if (alive) { setMe(data.user); setLoading(false) } },
+      (e) => { if (!alive) return; setMe(null); setLoading(false); if (required && (e as ApiFailure).status === 401) router.replace('/login') },
+    )
+    return () => { alive = false }
+  }, [required, router])
+  return { me, loading, reload: load }
+}
+
+/** Where to send the user when they tap Invest / continue onboarding, from their stage + KYC status. */
+export function onboardingPath(me: Me): string {
+  switch (me.onboarding_stage) {
+    case 'PHONE_VERIFIED': return '/kyc'
+    case 'KYC_STARTED':
+      return me.kyc_status === 'NOT_COMPLIANT' || me.kyc_status === 'FORM_IN_PROGRESS' ? '/kyc/form'
+        : me.kyc_status === 'NOT_STARTED' ? '/kyc' : '/kyc/checking'
+    case 'KYC_SUBMITTED': return '/kyc/pending'
+    case 'KYC_VERIFIED': return '/bank'
+    default: return '/funds'
+  }
+}
+
+/** Calls `fn` every `ms` until it returns true (done) or the component unmounts. */
+export function usePolling(fn: () => Promise<boolean>, ms: number, active: boolean) {
+  const fnRef = useRef(fn)
+  useEffect(() => { fnRef.current = fn })
+  useEffect(() => {
+    if (!active) return
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout>
+    const tick = async () => {
+      let done = false
+      try { done = await fnRef.current() } catch { /* keep polling; the screen shows the error */ }
+      if (!stopped && !done) timer = setTimeout(tick, ms)
+    }
+    tick()
+    return () => { stopped = true; clearTimeout(timer) }
+  }, [ms, active])
+}
+
+const noSubscribe = () => () => {}
+/** A value only the browser has (sessionStorage, the URL). `null` during server rendering, so hydration matches. */
+export function useBrowserValue(read: () => string | null): string | null {
+  return useSyncExternalStore(noSubscribe, read, () => null)
+}
+
+/** A fund as listed on /funds (from surplo's amfi_data). */
+export type FundCard = {
+  isin: string; name: string; fund_house: string | null; category: string | null; sub_category: string | null; plan: string
+  nav: { value: number; date: string | null } | null
+  returns: { '1m': number | null; '6m': number | null; '1y': number | null; '3y_cagr': number | null; '5y_cagr': number | null }
+}
+
+export const pct = (v: number | null | undefined) =>
+  v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`
+
+export const inr = (n: number | null | undefined, digits = 0) =>
+  n === null || n === undefined ? '—' : `₹${n.toLocaleString('en-IN', { maximumFractionDigits: digits, minimumFractionDigits: digits })}`
+
+/** An order as GET /api/orders/[id] returns it (src/lib/orders.ts → orderView). */
+export type OrderNext = 'not_connected' | 'retry' | 'waiting' | 'forms' | 'review' | 'pay' | 'payment_failed' | 'processing' | 'done' | 'failed' | 'cancelled'
+export type Order = {
+  id: string; kind: string; status: string; next: OrderNext; poa_order_id: string | null; created_at: string; updated_at: string
+  error: { code: string; message: string } | null; not_connected: string[] | null
+  fund: { isin: string; name: string | null; amc_name: string | null }
+  amount: number | null
+  quote: { total: number | null; breakup: { title: string; value: number | null }[] } | null
+  units: number | null; nav: number | null; folio_number: string | null
+  folio_options: { number: string; holder_name: string | null }[]; fulfillment_state: string | null
+  payment: { mode: 'UPI' | 'NETBANKING'; status: string; url: string | null; amount: number | null; error: string | null; attempt: number; utr: string | null; bank: string | null }
+  forms: { id: string; url: string | null; mime_type: string | null; status: string; required: boolean }[]
+  history: { object: string; from: string | null; to: string; action: string | null; note: string | null; at: string }[]
+}
+
+/** Short status for badges, and its colour. */
+export const ORDER_LABEL: Record<OrderNext, { label: string; tone: '' | 'positive' | 'warning' | 'danger' }> = {
+  not_connected: { label: 'Draft', tone: 'warning' },
+  retry: { label: 'Not sent', tone: 'warning' },
+  waiting: { label: 'In progress', tone: '' },
+  forms: { label: 'Form needed', tone: 'warning' },
+  review: { label: 'Confirm order', tone: 'warning' },
+  pay: { label: 'Payment due', tone: 'warning' },
+  payment_failed: { label: 'Payment failed', tone: 'danger' },
+  processing: { label: 'Paid · processing', tone: '' },
+  done: { label: 'Units allotted', tone: 'positive' },
+  failed: { label: 'Failed', tone: 'danger' },
+  cancelled: { label: 'Cancelled', tone: '' },
+}
+
+export const fmtDateTime = (s: string | null | undefined) =>
+  s ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'

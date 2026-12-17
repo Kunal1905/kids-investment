@@ -1,0 +1,33 @@
+import type { ObjectId } from 'mongodb'
+import { appDb } from './db'
+
+// The exact text the user agrees to. Bump `version` whenever the wording changes; old rows keep the old text.
+export const CONSENTS = {
+  kyc_data_consent: {
+    version: '2026-12-09',
+    text: 'I agree and provide my consent to share my PAN, name, date of birth and contact details with Cybrilla ' +
+      '(Point of Acceptance) to check my KYC status with the KRAs and, if needed, to submit my KYC.',
+  },
+  kyc_declarations: {
+    version: '2026-12-09',
+    text: 'I declare that I am an Indian resident, that the details in this KYC form are true and belong to me, ' +
+      'and that I am not debarred from dealing in securities by SEBI or any other authority.',
+  },
+  bank_verification: {
+    version: '2026-12-09',
+    text: 'I authorise verification of this bank account (including a ₹1 penny-drop transfer) for my mutual fund ' +
+      'investments and redemptions.',
+  },
+} as const
+
+export type ConsentType = keyof typeof CONSENTS
+
+/** One row per user + consent type + version: the first acceptance is kept, repeats are ignored. */
+export async function recordConsent(userId: ObjectId, type: ConsentType, ip: string | null) {
+  const { text, version } = CONSENTS[type]
+  await (await appDb()).collection('consents').updateOne(
+    { user_id: userId, type, version },
+    { $setOnInsert: { user_id: userId, type, text, version, accepted_at: new Date(), ip } },
+    { upsert: true },
+  )
+}

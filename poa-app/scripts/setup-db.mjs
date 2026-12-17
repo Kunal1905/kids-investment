@@ -1,0 +1,467 @@
+// Creates the collections, with $jsonSchema validators and indexes, in three databases:
+//   poa_user_data  the investor's details: bank_accounts, investor_profiles, email_addresses, phone_numbers, addresses, related_parties,
+//                  investment_accounts
+//   poa_app        the app: users, OTPs, sessions, consents, KYC, checks, orders, FinPrim orders and payments, logs
+//   poa_reports    FinPrim report rows (fp_report_*)
+//   node --env-file=.env.local scripts/setup-db.mjs
+// Safe to rerun: existing collections are kept (validators are updated with collMod), nothing is dropped.
+import { MongoClient } from 'mongodb'
+
+const uri = process.env.MONGODB_URI
+const dbName = process.env.APP_DB || 'poa_app'
+const reportsDbName = process.env.REPORTS_DB || 'poa_reports'
+const userDataDbName = process.env.USER_DATA_DB || 'poa_user_data'
+if (!uri) {
+  console.error('MONGODB_URI is not set (put it in .env.local)')
+  process.exit(1)
+}
+
+const str = { bsonType: 'string' }
+const strOrNull = { bsonType: ['string', 'null'] }
+const date = { bsonType: 'date' }
+const dateOrNull = { bsonType: ['date', 'null'] }
+const id = { bsonType: 'objectId' }
+const bool = { bsonType: 'bool' }
+const int = { bsonType: ['int', 'long'] }
+const oneOf = (...values) => ({ enum: values })
+const schema = (required, properties) => ({ $jsonSchema: { bsonType: 'object', required, properties } })
+
+const STAGES = ['PHONE_VERIFIED', 'KYC_STARTED', 'KYC_SUBMITTED', 'KYC_VERIFIED', 'READY']
+
+const collections = {
+  // 1. One row per app user. Created at OTP verify with only the phone; filled in as onboarding goes on.
+  users: {
+    validator: schema(['phone', 'phone_verified_at', 'onboarding_stage', 'kyc_status', 'created_at', 'updated_at'], {
+      phone: { bsonType: 'string', pattern: '^[6-9][0-9]{9}$' },
+      phone_verified_at: date,
+      onboarding_stage: oneOf(...STAGES),
+      pan: { bsonType: 'string', pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$' },
+      name: strOrNull,
+      date_of_birth: strOrNull,
+      email: strOrNull,
+      kyc_status: oneOf('NOT_STARTED', 'CHECKING', 'VERIFIED', 'NOT_COMPLIANT', 'FORM_IN_PROGRESS', 'SUBMITTED', 'BLOCKED'),
+      kyc_readiness_code: strOrNull,
+      latest_pre_verification_id: strOrNull,
+      latest_kyc_form_id: strOrNull,
+      default_bank_account_id: { bsonType: ['objectId', 'null'] },
+      last_login_at: dateOrNull,
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [
+      [{ phone: 1 }, { unique: true }],
+      [{ pan: 1 }, { unique: true, partialFilterExpression: { pan: { $type: 'string' } } }],
+      [{ onboarding_stage: 1 }],
+    ],
+  },
+
+  // 2. OTPs. Only an HMAC of the code is stored. Rows are deleted by MongoDB once expired (TTL index).
+  otp_requests: {
+    validator: schema(['phone', 'otp_hash', 'purpose', 'expires_at', 'attempts', 'created_at'], {
+      phone: str,
+      otp_hash: str,
+      purpose: oneOf('login'),
+      expires_at: date,
+      attempts: int,
+      verified_at: dateOrNull,
+      ip: strOrNull,
+      created_at: date,
+    }),
+    indexes: [[{ expires_at: 1 }, { expireAfterSeconds: 0 }], [{ phone: 1, created_at: -1 }]],
+  },
+
+  // 3. Login sessions. The cookie holds a random token; only its hash is stored.
+  sessions: {
+    validator: schema(['user_id', 'token_hash', 'expires_at', 'created_at'], {
+      user_id: id,
+      token_hash: str,
+      user_agent: strOrNull,
+      ip: strOrNull,
+      expires_at: date,
+      created_at: date,
+    }),
+    indexes: [[{ token_hash: 1 }, { unique: true }], [{ user_id: 1 }], [{ expires_at: 1 }, { expireAfterSeconds: 0 }]],
+  },
+
+  // 4. What the user agreed to, word for word, and when.
+  consents: {
+    validator: schema(['user_id', 'type', 'text', 'version', 'accepted_at'], {
+      user_id: id,
+      type: oneOf('kyc_data_consent', 'kyc_declarations', 'bank_verification'),
+      text: str,
+      version: str,
+      accepted_at: date,
+      ip: strOrNull,
+    }),
+    indexes: [[{ user_id: 1, type: 1, version: 1 }, { unique: true }]],
+  },
+
+  // 5. The POA KYC form (https://poa.cybrilla.com/docs/additional-apis/kyc-forms#kyc-form-object-parameters).
+  kyc_details: {
+    validator: schema(['user_id', 'kyc_form_id', 'type', 'status', 'created_at', 'updated_at'], {
+      user_id: id,
+      kyc_form_id: str,
+      type: oneOf('fresh', 'modify'),
+      status: oneOf('under_review', 'created', 'awaiting_esign', 'awaiting_submission', 'submitted', 'failed', 'expired'),
+      reason: strOrNull,
+      fields_needed: { bsonType: 'array' },
+      proof_fetch_url: strOrNull,
+      proof_fetch_status: { enum: ['pending', 'fetched', 'failed', null] },
+      esign_url: strOrNull,
+      esign_status: { enum: ['pending', 'successful', null] },
+      signature_provided: { bsonType: ['bool', 'null'] },
+      form: { bsonType: 'object', description: 'fields sent to POA: marital_status, occupation_type, income_slab, ...' },
+      poa_object: { bsonType: 'object', description: 'last kyc_form object returned by POA' },
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ kyc_form_id: 1 }, { unique: true }], [{ user_id: 1, created_at: -1 }], [{ status: 1 }]],
+  },
+
+  // 6. POA pre-verifications: KYC readiness + PAN/name/DOB checks, or bank account checks.
+  pre_verifications: {
+    validator: schema(['user_id', 'pre_verification_id', 'purpose', 'status', 'created_at', 'updated_at'], {
+      user_id: id,
+      pre_verification_id: str,
+      purpose: oneOf('kyc', 'bank'),
+      status: oneOf('accepted', 'completed'),
+      readiness: { bsonType: ['object', 'null'] },
+      pan: { bsonType: ['object', 'null'] },
+      name: { bsonType: ['object', 'null'] },
+      date_of_birth: { bsonType: ['object', 'null'] },
+      bank_accounts: { bsonType: ['array', 'null'] },
+      bank_account_id: { bsonType: ['objectId', 'null'] },
+      poa_object: { bsonType: 'object' },
+      completed_at: dateOrNull,
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ pre_verification_id: 1 }, { unique: true }], [{ user_id: 1, purpose: 1, created_at: -1 }]],
+  },
+
+  // 7. The user's bank accounts, one document per account. The number is stored only encrypted; verified by POA penny drop.
+  // Added in the app: the app fields (penny-drop check, default). Made on FinPrim from the
+  // console: fp_id, resource, state, data (FinPrim's object, number masked). The same account has both in one document.
+  bank_accounts: {
+    validator: schema(['account_number_last4', 'ifsc_code', 'created_at', 'updated_at'], {
+      user_id: { bsonType: ['objectId', 'null'] },
+      account_number_encrypted: str,
+      account_number_last4: str,
+      ifsc_code: { bsonType: 'string', pattern: '^[A-Z]{4}0[A-Z0-9]{6}$' },
+      bank_name: strOrNull,
+      account_type: oneOf('savings', 'current', 'nre_savings', 'nro_savings'),
+      verification_status: oneOf('pending', 'verified', 'failed'),
+      verification_code: strOrNull,
+      verification_reason: strOrNull,
+      pre_verification_id: strOrNull,
+      proof_file_id: strOrNull,
+      preferred_payment_mode: { enum: ['NETBANKING', 'UPI', null] },
+      netbanking_supported: { bsonType: ['bool', 'null'] },
+      enach_supported: { bsonType: ['bool', 'null'] },
+      is_default: bool,
+      verified_at: dateOrNull,
+      profile: strOrNull, // investor profile id (invp_…) the account belongs to
+      fp_id: str, resource: str, state: strOrNull, data: { bsonType: 'object' }, source: strOrNull,
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ user_id: 1 }], [{ user_id: 1, ifsc_code: 1, account_number_last4: 1 }],
+      [{ fp_id: 1 }, { unique: true, partialFilterExpression: { fp_id: { $exists: true } } }], [{ user_id: 1, updated_at: -1 }], [{ profile: 1 }]],
+  },
+
+  // 8. Every call to POA, with PAN / account numbers / phone masked.
+  poa_api_logs: {
+    validator: schema(['method', 'path', 'created_at'], {
+      user_id: { bsonType: ['objectId', 'null'] },
+      method: str,
+      path: str,
+      http_status: { bsonType: ['int', 'null'] },
+      duration_ms: { bsonType: ['int', 'null'] },
+      request: {},
+      response: {},
+      error: strOrNull,
+      created_at: date,
+    }),
+    indexes: [[{ created_at: -1 }], [{ user_id: 1, created_at: -1 }], [{ path: 1, created_at: -1 }]],
+  },
+
+  // ── Orders over ONDC (POA = seller/BPP, this app = buyer/BAP). Sources: https://poa.cybrilla.com/docs/schema ──
+
+  // 9. One ONDC order: a single scheme or a cart. SIP instalments arrive as child orders (parent_order_id).
+  orders: {
+    validator: schema(['user_id', 'transaction_id', 'kind', 'status', 'created_at', 'updated_at'], {
+      user_id: id,
+      transaction_id: str,
+      poa_order_id: strOrNull,
+      kind: oneOf('lumpsum', 'sip', 'redemption', 'switch', 'swp', 'stp', 'sip_instalment', 'swp_instalment', 'stp_instalment'),
+      status: oneOf('DRAFT', 'SELECTING', 'FORMS_PENDING', 'READY_TO_INIT', 'INITIATING', 'CREATED', 'CONFIRMING',
+        'ACCEPTED', 'REJECTED', 'CANCELLED', 'COMPLETED', 'FAILED'),
+      parent_order_id: { bsonType: ['objectId', 'null'] },
+      quote: { bsonType: ['object', 'null'] },
+      bpp_terms: { bsonType: ['object', 'null'] },
+      last_action: strOrNull,
+      last_message_id: strOrNull,
+      error: { bsonType: ['object', 'null'] },
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [
+      [{ transaction_id: 1 }, { unique: true }],
+      [{ poa_order_id: 1 }, { unique: true, partialFilterExpression: { poa_order_id: { $type: 'string' } } }],
+      [{ user_id: 1, created_at: -1 }], [{ parent_order_id: 1 }], [{ status: 1 }],
+    ],
+  },
+
+  // 10. Scheme plans in an order (https://poa.cybrilla.com/docs/schema/item).
+  order_items: {
+    validator: schema(['order_id', 'isin', 'created_at', 'updated_at'], {
+      order_id: id,
+      poa_item_id: strOrNull,
+      scheme_item_id: strOrNull,
+      isin: str,
+      name: strOrNull,
+      amc_name: strOrNull,
+      selected: { bsonType: ['object', 'null'], description: '{ value, unit: INR | MF_UNITS }' },
+      allocated_units: { bsonType: ['double', 'decimal', 'int', 'long', 'null'] },
+      price: { bsonType: ['double', 'decimal', 'int', 'long', 'null'] },
+      nav: { bsonType: ['double', 'decimal', 'int', 'long', 'null'] },
+      nav_date: dateOrNull,
+      fulfillment_ids: { bsonType: 'array' },
+      payment_ids: { bsonType: 'array' },
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ order_id: 1 }], [{ isin: 1 }]],
+  },
+
+  // 11. Transaction per item: lumpsum, SIP registration, instalment, redemption… (https://poa.cybrilla.com/docs/schema/fulfillment).
+  order_fulfillments: {
+    validator: schema(['order_id', 'type', 'created_at', 'updated_at'], {
+      order_id: id,
+      poa_fulfillment_id: strOrNull,
+      type: oneOf('LUMPSUM', 'SIP', 'SIP_INSTALMENT', 'REDEMPTION', 'SWP', 'SWP_INSTALMENT', 'SWITCH_OUT', 'STP_OUT',
+        'STP_OUT_INSTALMENT', 'SWITCH_IN', 'STP_IN', 'STP_IN_INSTALMENT'),
+      state: { enum: ['PENDING', 'INITIATED', 'ONGOING', 'PAUSED', 'COMPLETED', 'CANCELLED', 'SUCCESSFUL', 'FAILED', null] },
+      folio_number: strOrNull,
+      schedule: { bsonType: ['object', 'null'], description: 'SIP/SWP/STP: { frequency: P1M | P1D, day_type, start, instalments }' },
+      customer: { bsonType: ['object', 'null'] },
+      agent: { bsonType: ['object', 'null'] },
+      rta_source_ref: strOrNull,
+      thresholds: { bsonType: ['object', 'null'] },
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ order_id: 1 }], [{ poa_fulfillment_id: 1 }], [{ state: 1 }]],
+  },
+
+  // 12. Payment attempts: purchase payment or redemption payout (https://poa.cybrilla.com/docs/schema/payment).
+  order_payments: {
+    validator: schema(['order_id', 'status', 'attempt', 'created_at', 'updated_at'], {
+      order_id: id,
+      poa_payment_id: strOrNull,
+      collected_by: { enum: ['BPP', 'BAP', 'CONSUMER', null] },
+      type: { enum: ['PRE_FULFILLMENT', 'ON_FULFILLMENT', null] },
+      status: oneOf('OPTION', 'CHOSEN', 'NOT-PAID', 'PAID', 'FAILED'),
+      mode: { enum: ['UPI', 'NETBANKING', 'UPI_AUTOPAY', 'NACH', null] },
+      auth: { enum: ['URI', 'COLLECT', 'EXISTING_MANDATE', 'NETBANKING', 'DEBIT_CARD', 'AADHAAR', null] },
+      amount: { bsonType: ['double', 'decimal', 'int', 'long', 'null'] },
+      currency: strOrNull,
+      url: strOrNull,
+      vpa: strOrNull,
+      mandate_id: strOrNull,
+      mandate_limit: { bsonType: ['double', 'int', 'long', 'null'] },
+      bank_account_id: { bsonType: ['objectId', 'null'] },
+      source_bank: { bsonType: ['object', 'null'] },
+      utr: strOrNull,
+      attempt: int,
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ order_id: 1, attempt: -1 }], [{ poa_payment_id: 1 }], [{ status: 1 }]],
+  },
+
+  // 13. Every state change of an order, item, fulfillment, payment or form (append-only).
+  order_history: {
+    validator: schema(['order_id', 'object', 'to', 'at'], {
+      order_id: id,
+      object: oneOf('order', 'item', 'fulfillment', 'payment', 'form'),
+      object_id: strOrNull,
+      from: strOrNull,
+      to: str,
+      action: strOrNull,
+      message_id: strOrNull,
+      note: strOrNull,
+      at: date,
+    }),
+    indexes: [[{ order_id: 1, at: 1 }]],
+  },
+
+  // 14. xinput forms during /select: new folio, KYC, DigiLocker, e-sign.
+  // https://github.com/ONDC-Official/ONDC-FIS-Specifications/blob/release-FIS14-2.1.0/api/components/docs/forms-and-redirects.md
+  order_forms: {
+    validator: schema(['order_id', 'form_id', 'status', 'created_at', 'updated_at'], {
+      order_id: id,
+      form_id: str,
+      type: strOrNull,
+      url: strOrNull,
+      mime_type: strOrNull,
+      submission_id: strOrNull,
+      status: oneOf('PENDING', 'SUBMITTED', 'FAILED', 'SUCCESS'),
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ order_id: 1 }], [{ order_id: 1, form_id: 1 }, { unique: true }]],
+  },
+
+  // 15. UPI Autopay / eNACH mandates (https://poa.cybrilla.com/docs/capabilities/upi-autopay).
+  mandates: {
+    validator: schema(['user_id', 'mode', 'status', 'created_at', 'updated_at'], {
+      user_id: id,
+      mandate_identifier: strOrNull,
+      mode: oneOf('UPI_AUTOPAY', 'NACH'),
+      limit: { bsonType: ['double', 'int', 'long', 'null'] },
+      masked_bank_account_number: strOrNull,
+      bank_account_name: strOrNull,
+      bank_name: strOrNull,
+      status: oneOf('PENDING', 'ACTIVE', 'FAILED', 'CANCELLED'),
+      first_order_id: { bsonType: ['objectId', 'null'] },
+      created_at: date,
+      updated_at: date,
+    }),
+    indexes: [[{ user_id: 1 }], [{ mandate_identifier: 1 }, { unique: true, partialFilterExpression: { mandate_identifier: { $type: 'string' } } }]],
+  },
+
+  // 16. POA catalog from /on_search: maps an ISIN to POA's item id and the fulfillment (transaction type) ids it accepts.
+  poa_catalog: {
+    validator: schema(['poa_item_id', 'updated_at'], {
+      poa_item_id: str,
+      parent_item_id: strOrNull,
+      isin: strOrNull,
+      name: strOrNull,
+      amc_name: strOrNull,
+      plan: strOrNull,
+      option: strOrNull,
+      idcw_option: strOrNull,
+      rta_identifier: strOrNull,
+      amfi_identifier: strOrNull,
+      fulfillments: { bsonType: 'array' },
+      raw: { bsonType: ['object', 'null'] },
+      updated_at: date,
+    }),
+    indexes: [[{ poa_item_id: 1 }, { unique: true }], [{ isin: 1 }]],
+  },
+
+  // 17. Every signed ONDC request we send and callback we receive (https://poa.cybrilla.com/docs/schema/context).
+  ondc_messages: {
+    validator: schema(['direction', 'action', 'created_at'], {
+      direction: oneOf('outgoing', 'incoming'),
+      action: str,
+      transaction_id: strOrNull,
+      message_id: strOrNull,
+      order_id: { bsonType: ['objectId', 'null'] },
+      http_status: { bsonType: ['int', 'null'] },
+      signature_valid: { bsonType: ['bool', 'null'] },
+      ack: { enum: ['ACK', 'NACK', null] },
+      error: strOrNull,
+      body: {},
+      response: {},
+      created_at: date,
+    }),
+    indexes: [[{ transaction_id: 1, created_at: 1 }], [{ message_id: 1 }], [{ action: 1, created_at: -1 }]],
+  },
+}
+
+// ── FinPrim console (src/app/admin/finprim): what each FinPrim call returned, one collection per resource ──
+// https://fintechprimitives.com/docs/api/cybrillapoa/ — `data` holds FinPrim's full object, `state` its status.
+const FP_COLLECTIONS = ['fp_partners', 'fp_files', 'investor_profiles', 'addresses', 'phone_numbers',
+  'email_addresses', 'related_parties', 'investment_accounts', 'fp_purchases', 'fp_redemptions', 'fp_switches',
+  'fp_purchase_plans', 'fp_redemption_plans', 'fp_switch_plans', 'fp_plan_modifications', 'fp_folio_input_details',
+  'fp_settlement_details', 'fp_mandates', 'fp_payments', 'fp_events', 'fp_webhooks']
+for (const name of FP_COLLECTIONS) {
+  collections[name] = {
+    validator: schema(['fp_id', 'resource', 'data', 'created_at', 'updated_at'], {
+      fp_id: str, resource: str, user_id: { bsonType: ['objectId', 'null'] }, state: strOrNull,
+      data: { bsonType: 'object' }, source: strOrNull, created_at: date, updated_at: date,
+    }),
+    indexes: [[{ fp_id: 1 }, { unique: true }], [{ user_id: 1, updated_at: -1 }], [{ state: 1 }]],
+  }
+}
+// poa_user_data: the investor's details, named without the fp_ prefix. FinPrim bank accounts are in bank_accounts
+// (above), merged with the app's. users and kyc_details stay in poa_app.
+const userCollections = {}
+for (const name of ['bank_accounts', 'investor_profiles', 'email_addresses', 'phone_numbers', 'addresses', 'related_parties', 'investment_accounts']) {
+  userCollections[name] = collections[name]
+  delete collections[name]
+}
+
+// Every create / modify / action from the console that changed a FinPrim object.
+collections.fp_history = {
+  validator: schema(['resource', 'fp_id', 'op', 'at'], {
+    resource: str, fp_id: str, op: str, user_id: { bsonType: ['objectId', 'null'] }, from: strOrNull, to: strOrNull, at: date,
+  }),
+  indexes: [[{ resource: 1, fp_id: 1, at: 1 }], [{ at: -1 }]],
+}
+
+// ── FinPrim reports (console → Reports tab), in their own database `poa_reports`: one collection per report ──
+// https://fintechprimitives.com/docs/api/cybrillapoa/#other-reports. Columns and types as FinPrim returns them; keep
+// these in step with the report() entries in src/lib/fp/catalog.ts. Saved by src/lib/fp/reports.ts.
+const REPORT_COLUMNS = {
+  transaction_type_wise_amount_summary: 'type value:number',
+  fund_scheme_category_wise_aum_summary: 'fund_category value:number',
+  mf_purchase_list: 'id old_id:integer mf_investment_account folio_number state amount:number allotted_units:number purchased_amount:number purchased_price:number scheme type scheduled_on traded_on',
+  mf_redemption_list: 'object id old_id:integer mf_investment_account folio_number state amount:number redeemed_units:number redeemed_amount:number redeemed_price:number failure_reason scheme type plan reversed_at scheduled_on traded_on order_reference',
+  transaction_list: 'folio_number primary_investor_name isin type amount:number units:number traded_on traded_at:number corporate_action rta_product_code rta_order_reference rta_investment_option',
+}
+// Reports saved once per value of this column (src/lib/fp/catalog.ts `unique`): a run updates the document, never copies it.
+const REPORT_UNIQUE = { mf_purchase_list: 'id' }
+const colType = { string: strOrNull, number: { bsonType: ['double', 'int', 'long', 'decimal', 'null'] }, integer: { bsonType: ['int', 'long', 'null'] } }
+const reportCollections = {}
+for (const [name, spec] of Object.entries(REPORT_COLUMNS)) {
+  const columns = Object.fromEntries(spec.split(/\s+/).map((c) => { const [n, t = 'string'] = c.split(':'); return [n, colType[t]] }))
+  const unique = REPORT_UNIQUE[name]
+  reportCollections[`fp_report_${name}`] = unique
+    ? {
+        // { <columns>, created_at (first seen), updated_at (last run that changed it) }; _id is MongoDB's own ObjectId
+        validator: schema([unique, 'created_at', 'updated_at'], { ...columns, [unique]: str, created_at: date, updated_at: date }),
+        indexes: [[{ [unique]: 1 }, { unique: true }], [{ updated_at: -1 }]],
+      }
+    : {
+        validator: schema(['run_id', 'ran_at', 'filters', 'row_no'], {
+          run_id: str, ran_at: date, filters: { bsonType: 'object' }, row_no: int, user_id: { bsonType: ['objectId', 'null'] }, ...columns,
+        }),
+        indexes: [[{ run_id: 1, row_no: 1 }, { unique: true }], [{ ran_at: -1 }]],
+      }
+}
+
+// Creates (or updates) each collection with its validator and indexes in one database.
+async function setUp(db, dbLabel, colls) {
+  const existing = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name))
+  console.log(`Setting up ${Object.keys(colls).length} collections in "${dbLabel}"`)
+  for (const [name, { validator, indexes }] of Object.entries(colls)) {
+    if (existing.has(name)) {
+      await db.command({ collMod: name, validator, validationLevel: 'strict', validationAction: 'error' })
+    } else {
+      await db.createCollection(name, { validator, validationLevel: 'strict', validationAction: 'error' })
+    }
+    // Report collections can change how they store rows (see REPORT_UNIQUE): drop their indexes that are no longer listed.
+    if (name.startsWith('fp_report_')) {
+      const wanted = new Set(indexes.map(([keys]) => JSON.stringify(keys)))
+      for (const ix of await db.collection(name).indexes()) {
+        if (ix.name !== '_id_' && !wanted.has(JSON.stringify(ix.key))) { await db.collection(name).dropIndex(ix.name); console.log(`  dropped  ${name} index ${ix.name}`) }
+      }
+    }
+    for (const [keys, options] of indexes) await db.collection(name).createIndex(keys, options ?? {})
+    console.log(`  ${existing.has(name) ? 'updated' : 'created'}  ${name.padEnd(20)} ${indexes.length} indexes`)
+  }
+}
+
+const client = new MongoClient(uri)
+try {
+  await client.connect()
+  await setUp(client.db(userDataDbName), userDataDbName, userCollections)
+  await setUp(client.db(dbName), dbName, collections)
+  await setUp(client.db(reportsDbName), reportsDbName, reportCollections)
+  console.log('Done.')
+} finally {
+  await client.close()
+}

@@ -1,0 +1,271 @@
+{
+  "collection": "ref_tag_code",
+  "key": "api_value",
+  "endpoints": [
+    "/search",
+    "/select",
+    "/init",
+    "/confirm",
+    "/status",
+    "/update",
+    "/on_search",
+    "/on_select",
+    "/on_init",
+    "/on_confirm",
+    "/on_status",
+    "/on_update"
+  ],
+  "field": "tags[].descriptor.code, tags[].list[].descriptor.code",
+  "source_urls": [
+    "https://poa.cybrilla.com/docs/schema/order",
+    "https://poa.cybrilla.com/docs/schema/fulfillment",
+    "https://poa.cybrilla.com/docs/schema/item",
+    "https://poa.cybrilla.com/docs/schema/payment",
+    "https://poa.cybrilla.com/docs/capabilities/upi-autopay",
+    "https://poa.cybrilla.com/docs/capabilities/sip-daily"
+  ],
+  "complete": true,
+  "note": null,
+  "documents": [
+    {
+      "api_value": "ACCOUNT_TYPE",
+      "description": "Account Type",
+      "parent_tag": "SOURCE_BANK_ACCOUNT",
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    },
+    {
+      "api_value": "AMFI_IDENTIFIER",
+      "description": "AMFI Identifier",
+      "parent_tag": "PLAN_IDENTIFIERS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "AMOUNT_MAX",
+      "description": "Amount Maximum",
+      "parent_tag": "THRESHOLDS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "AMOUNT_MIN",
+      "description": "Amount Minimum",
+      "parent_tag": "THRESHOLDS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "AMOUNT_MULTIPLES",
+      "description": "Amount Multiples",
+      "parent_tag": "THRESHOLDS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "BANK_ACCOUNT_NAME",
+      "description": "Bank account name",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay"
+    },
+    {
+      "api_value": "BANK_NAME",
+      "description": "Bank name",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay"
+    },
+    {
+      "api_value": "BAP_TERMS",
+      "description": "BAP Terms of Engagement",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "BPP_TERMS",
+      "description": "BPP Terms of Engagement",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "CONSUMER_TNC",
+      "description": "Consumer Terms & Conditions",
+      "parent_tag": "PLAN_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "CREATED_ON",
+      "description": "Created On",
+      "parent_tag": "FOLIO_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "2FA_EMAIL_ADDRESS_MASKED",
+      "description": "Email Address for 2FA",
+      "parent_tag": "FOLIO_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "EXTERNAL_REFS",
+      "description": "External Refs",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "FOLIO_INFORMATION",
+      "description": "Folio",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "FOLIO_NUMBER",
+      "description": "Folio Number",
+      "parent_tag": "FOLIO_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "FREQUENCY",
+      "description": "Frequency",
+      "parent_tag": "THRESHOLDS",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/sip-daily#api"
+    },
+    {
+      "api_value": "FREQUENCY_DAY_TYPE",
+      "description": "Frequency day type",
+      "parent_tag": "THRESHOLDS",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/sip-daily#api"
+    },
+    {
+      "api_value": "HOLDER_NAME",
+      "description": "Holder Name",
+      "parent_tag": "FOLIO_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "HOLDING_PATTERN",
+      "description": "Holding Pattern",
+      "parent_tag": "FOLIO_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "IDCW_OPTION",
+      "description": "IDCW Option",
+      "parent_tag": "PLAN_OPTIONS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "ISIN",
+      "description": "ISIN",
+      "parent_tag": "PLAN_IDENTIFIERS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "MANDATE_IDENTIFIER",
+      "description": "Mandate identifier",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay"
+    },
+    {
+      "api_value": "MANDATE_LIMIT",
+      "description": "Mandate limit (must be below 100000)",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay#autopay-limit"
+    },
+    {
+      "api_value": "MASKED_BANK_ACCOUNT_NUMBER",
+      "description": "Masked bank account number",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay"
+    },
+    {
+      "api_value": "2FA_MOBILE_NUMBER_MASKED",
+      "description": "Mobile Number for 2FA",
+      "parent_tag": "FOLIO_INFORMATION",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "MUTUAL_FUNDS",
+      "description": "Mutual funds category",
+      "parent_tag": "intent.category",
+      "source_url": "https://poa.cybrilla.com/docs/api#discovery"
+    },
+    {
+      "api_value": "OFFLINE_CONTRACT",
+      "description": "Offline Contract",
+      "parent_tag": "BAP_TERMS / BPP_TERMS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "OPTION",
+      "description": "Option",
+      "parent_tag": "PLAN_OPTIONS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "AUTH",
+      "description": "Payment authorisation",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/capabilities/upi-autopay"
+    },
+    {
+      "api_value": "PAYMENT_METHOD",
+      "description": "Payment Method",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    },
+    {
+      "api_value": "MODE",
+      "description": "Payment mode",
+      "parent_tag": "PAYMENT_METHOD",
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    },
+    {
+      "api_value": "PLAN",
+      "description": "Plan",
+      "parent_tag": "PLAN_OPTIONS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "PLAN_IDENTIFIERS",
+      "description": "Plan Identifiers",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "PLAN_INFORMATION",
+      "description": "Plan Information",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "PLAN_OPTIONS",
+      "description": "Plan Options",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "RTA_IDENTIFIER",
+      "description": "RTA Identifier",
+      "parent_tag": "PLAN_IDENTIFIERS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/item"
+    },
+    {
+      "api_value": "RTA_SOURCE_REF",
+      "description": "RTA Source Ref",
+      "parent_tag": "EXTERNAL_REFS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    },
+    {
+      "api_value": "SOURCE_BANK_ACCOUNT",
+      "description": "Source bank account",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/payment"
+    },
+    {
+      "api_value": "STATIC_TERMS",
+      "description": "Static Terms (Transaction Level)",
+      "parent_tag": "BAP_TERMS / BPP_TERMS",
+      "source_url": "https://poa.cybrilla.com/docs/schema/order"
+    },
+    {
+      "api_value": "THRESHOLDS",
+      "description": "Thresholds",
+      "parent_tag": null,
+      "source_url": "https://poa.cybrilla.com/docs/schema/fulfillment"
+    }
+  ]
+}
