@@ -1,5 +1,8 @@
 # POA master database (`poa_references`)
 
+Part of poa-app: this folder (`poa-app/master-db/`) builds and loads the reference tables the app reads. Run the
+commands below from `poa-app/`.
+
 Master/reference tables for the **Cybrilla POA** APIs, built only from https://poa.cybrilla.com/docs.
 The one outside page is the ONDC FIS14 states page, used only where the POA schema pages link to it for their
 state lists (order, fulfillment, payment). Test database, to check the structure before wiring it into the app.
@@ -24,7 +27,7 @@ state lists (order, fulfillment, payment). Test database, to check the structure
 `POA_API_Roadmap_and_Schema.xlsx` (same layout as surplo's NSE roadmap + schema workbooks) has the build order of every
 POA API, the 21 transactional tables they fill (orders, order_items, order_fulfillments, order_payments, kyc_forms,
 pre_verifications, ...) with every field, its POA field path and docs link, plus these master tables and a
-source-page → tables map. Regenerate with `npm run build && python3 build_workbook.py`.
+source-page → tables map. Regenerate with `npm run refs:build && npm run refs:workbook`.
 
 ## POA endpoints
 
@@ -123,18 +126,19 @@ The same mapping the other way round: each docs page and the tables built from i
 ## Load it
 
 ```bash
+cd poa-app
 npm install
-cp .env.example .env      # then paste your connection string into MONGODB_URI
-npm run build             # writes data/*.json from definitions.mjs
-npm run seed              # reloads every table in poa_references and drops old ref_* tables (safe to rerun)
+npm run refs:build        # writes master-db/data/*.json from master-db/definitions.mjs
+npm run refs:seed         # reloads every table in poa_references and drops old ref_* tables (safe to rerun)
 ```
 
-To change a value, edit `definitions.mjs`, then `npm run build && npm run seed`.
+`refs:seed` uses `MONGODB_URI` and `REFERENCES_DB` (default `poa_references`) from `poa-app/.env.local`, the same
+settings the app uses. To change a value, edit `master-db/definitions.mjs`, then `npm run refs:build && npm run refs:seed`.
 
 ## MongoDB Atlas (free M0)
 
 1. In Atlas, **Database & Network Access** → **Database Users**: your user needs **Read and write to any database**.
 2. **IP Access List**: add your current IP.
 3. Cluster → **Connect** → **Drivers** → copy the `mongodb+srv://...` string, put in the user's password, save it in
-   `.env` as `MONGODB_URI`.
-4. `npm run seed`, then open **Data Explorer** → `poa_references` (or connect Compass with the same string).
+   `poa-app/.env.local` as `MONGODB_URI`.
+4. `npm run refs:seed`, then open **Data Explorer** → `poa_references` (or connect Compass with the same string).

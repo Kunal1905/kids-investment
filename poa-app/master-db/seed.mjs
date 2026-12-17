@@ -1,6 +1,6 @@
 // Loads every data/<collection>.json into MongoDB.
-//   node seed.mjs            → uses MONGODB_URI from .env (Atlas or local)
-//   MONGODB_URI=mongodb://localhost:27017 node seed.mjs
+//   npm run refs:seed        → uses MONGODB_URI and REFERENCES_DB from poa-app/.env.local (same database settings as the app)
+//   MONGODB_URI=mongodb://localhost:27017 node master-db/seed.mjs
 // For each collection: compares the data file with what is in MongoDB, row by row (matched on the file's `key`:
 // api_value, or description in the tables whose docs give no API value, or ifsc_prefix for banks).
 //   - unchanged row  → keeps its _id, created_at and updated_at
@@ -9,16 +9,15 @@
 //   - row no longer in the file → removed
 // A table with no changes is left alone. A changed table is rewritten in alphabetical order (the file's order),
 // so it stays sorted in Atlas. Adds a $jsonSchema validator and a unique index on that key. Safe to rerun.
-import 'dotenv/config'
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MongoClient } from 'mongodb'
 
 const uri = process.env.MONGODB_URI
-const dbName = process.env.MONGODB_DB || 'poa_references'
+const dbName = process.env.REFERENCES_DB || 'poa_references'
 if (!uri) {
-  console.error('MONGODB_URI is not set. Copy .env.example to .env and paste your connection string.')
+  console.error('MONGODB_URI is not set. Run `npm run refs:seed` from poa-app (it reads .env.local).')
   process.exit(1)
 }
 
@@ -37,6 +36,7 @@ const validator = {
 }
 
 // A row's data without the fields MongoDB/seed add, with keys sorted, for comparison.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- these three are dropped on purpose
 const content = ({ _id, created_at, updated_at, ...rest }) => rest
 const stable = (v) => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x)
   ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x))

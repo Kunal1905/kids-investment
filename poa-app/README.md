@@ -48,15 +48,16 @@ verified → done · `kyc_unavailable` → fresh form · `kyc_onhold` / `kyc_inc
 | Profile | `/profile` | `/api/me`, `/api/bank-accounts`, `/api/auth/logout` |
 | **Database viewer (dev only)** | `/dev/db` | `/api/dev/db` — row counts + latest rows of the `poa_user_data` and `poa_app` tables |
 
-## Tables (created by `scripts/setup-db.mjs`)
+## Tables (created by `scripts/setup-db.mjs`, and `master-db/` for references)
 
-Three databases on the same cluster:
+Four databases on the same cluster:
 
 | Database | What's in it |
 |---|---|
 | **`poa_user_data`** (`USER_DATA_DB`) | The investor's details: `bank_accounts`, `investor_profiles`, `email_addresses`, `phone_numbers`, `addresses`, `related_parties` (nominees), `investment_accounts`. Named without the `fp_` prefix |
 | **`poa_app`** (`APP_DB`) | The app: `users`, `kyc_details`, OTPs, sessions, consents, checks, POA logs, ONDC orders, FinPrim orders / plans / payments / mandates, `fp_history` |
 | **`poa_reports`** (`REPORTS_DB`) | FinPrim report rows (`fp_report_*`) |
+| **`poa_references`** (`REFERENCES_DB`) | The `ref_*` tables built from the POA docs (dropdowns + validation). Built and loaded by `master-db/` (`npm run refs:seed`), not by setup-db. See [master-db/README.md](master-db/README.md) |
 
 Other collections point to a user by `user_id`, which works across databases.
 
@@ -214,7 +215,8 @@ and in `REPORT_COLUMNS` in `scripts/setup-db.mjs` (keep both in step).
 ```bash
 npm install
 cp -n .env.example .env.local   # -n never overwrites an existing .env.local; then fill it in (POA keys = CYBRILLA_PREVERIFY_* from aureva-redesign/.env)
-node --env-file=.env.local scripts/setup-db.mjs       # creates the 17 tables (safe to rerun, drops nothing)
+npm run db:setup                                      # creates the app's tables (safe to rerun, drops nothing)
+npm run refs:seed                                     # loads the poa_references tables from master-db/data (safe to rerun)
 node scripts/ondc-keys.mjs                            # adds ONDC keys to .env.local if missing
 npm run dev
 ```

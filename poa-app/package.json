@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:setup": "node --env-file=.env.local scripts/setup-db.mjs",
+    "refs:build": "node master-db/build-data.mjs",
+    "refs:seed": "node --env-file=.env.local master-db/seed.mjs",
+    "refs:workbook": "python3 master-db/build_workbook.py"
   },
   "dependencies": {
     "mongodb": "^7.10.0",

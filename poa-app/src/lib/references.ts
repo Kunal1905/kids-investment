@@ -1,8 +1,8 @@
 import { referencesDb } from './db'
 import { ApiError } from './http'
 
-// Values from the `poa_references` database (built from the POA docs by poa-master-db).
-// Cached in memory for 10 minutes: these lists change only when poa-master-db is re-seeded.
+// Values from the `poa_references` database (built from the POA docs by master-db/, `npm run refs:seed`).
+// Cached in memory for 10 minutes: these lists change only when master-db is re-seeded.
 const cache = new Map<string, { at: number; rows: Record<string, unknown>[] }>()
 const TTL_MS = 10 * 60 * 1000
 

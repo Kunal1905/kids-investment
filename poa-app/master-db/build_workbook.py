@@ -1,8 +1,8 @@
 """Builds POA_API_Roadmap_and_Schema.xlsx: the Cybrilla POA API build order and the tables each API fills,
 with a docs link on every API, table and field. Same layout as surplo's NSE_MF_API_Development_Roadmap.xlsx +
-NSE_MF_Database_Schema.xlsx. Master-data tables are read from data/*.json (run `npm run build` first).
+NSE_MF_Database_Schema.xlsx. Master-data tables are read from data/*.json (run `npm run refs:build` first).
 
-    python3 build_workbook.py
+    npm run refs:workbook        (from poa-app; runs python3 master-db/build_workbook.py)
 """
 import json
 from pathlib import Path
@@ -562,7 +562,7 @@ rows = [
     ('Req legend', 'PK = primary key · FK = links to another table · M = mandatory · O = optional · Cond. = conditional · Idx = indexed · (ours) = not from POA'),
     ('Source links', "'poa:' = https://poa.cybrilla.com/docs/… · 'ondc:' = ONDC-FIS-Specifications release-FIS14-2.1.0 docs"),
     ('Known gaps', 'The POA docs give no field paths for the payment URL or the /select forms (xinput), no /cancel call, and only example values for scheme OPTION and IDCW_OPTION. Confirm these with Cybrilla.'),
-    ('Regenerate', 'npm run build, then python3 build_workbook.py (in poa-master-db).'),
+    ('Regenerate', 'npm run refs:build, then npm run refs:workbook (in poa-app).'),
 ]
 for i, (a, b) in enumerate(rows, 4):
     ws.cell(row=i, column=1, value=a).font = Font(name=F, size=10, bold=bool(a and b))
