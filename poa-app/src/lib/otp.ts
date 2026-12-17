@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 import { appDb } from './db'
-import { env, isProduction } from './env'
+import { env, isProduction, testLoginCode } from './env'
 import { ApiError } from './http'
 
 export const OTP_LENGTH = 6
@@ -50,13 +50,15 @@ export async function sendOtp(phone: string, ip: string | null) {
     throw new ApiError(429, 'otp_limit', 'Too many OTPs requested. Try again in 15 minutes')
   }
 
-  const code = generateOtp()
+  // Test login (TEST_LOGIN_CODE, sandbox only): the fixed code, and no SMS.
+  const test = testLoginCode()
+  const code = test ?? generateOtp()
   await otps.insertOne({
     phone, otp_hash: hashOtp(code), purpose: 'login', expires_at: new Date(now + OTP_TTL_MS),
     attempts: 0, verified_at: null, ip, created_at: new Date(now),
   })
-  await deliver(phone, code)
-  return { expires_in_seconds: OTP_TTL_MS / 1000 }
+  if (!test) await deliver(phone, code)
+  return { expires_in_seconds: OTP_TTL_MS / 1000, ...(test ? { test_login: true } : {}) }
 }
 
 /** Checks the latest unused OTP for the phone. Attempts are claimed atomically before comparing. */

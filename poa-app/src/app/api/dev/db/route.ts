@@ -1,8 +1,10 @@
 import { appDb, userDataDb } from '@/lib/db'
+import { connection } from 'next/server'
+import { consoleOpen } from '@/lib/env'
 import { handle, ok } from '@/lib/http'
 
 // DEVELOPMENT ONLY — row counts and the latest rows of each poa_user_data and poa_app table, for checking what each screen stored.
-// Returns 404 in production. Read-only.
+// Returns 404 in production unless CONSOLE_PASSWORD is set (then src/proxy.ts asks for it). Read-only.
 const USER_TABLES = ['bank_accounts', 'investor_profiles', 'email_addresses', 'phone_numbers', 'addresses', 'related_parties', 'investment_accounts']
 const TABLES = ['users', 'kyc_details', ...USER_TABLES, 'otp_requests', 'sessions', 'consents', 'pre_verifications', 'poa_api_logs',
   // ONDC orders
@@ -12,7 +14,8 @@ const SORT_BY: Record<string, string> = {
 }
 
 export const GET = handle(async () => {
-  if (process.env.NODE_ENV === 'production') return new Response('Not found', { status: 404 })
+  await connection() // per request, not once at build time
+  if (!consoleOpen()) return new Response('Not found', { status: 404 })
   const [db, userDb] = await Promise.all([appDb(), userDataDb()])
   const tables = await Promise.all(TABLES.map(async (name) => {
     const col = (USER_TABLES.includes(name) ? userDb : db).collection(name)

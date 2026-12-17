@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { api, errorText, fieldErrors } from '@/lib/client'
+import { api, errorText, fieldErrors, useTestLoginCode } from '@/lib/client'
 import { Button, Note, Screen } from '@/components/ui'
 
 // Step 1: mobile number → POST /api/auth/otp/send (writes otp_requests).
@@ -12,6 +12,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const valid = /^[6-9]\d{9}$/.test(phone)
+  const testCode = useTestLoginCode()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -41,6 +42,11 @@ export default function Login() {
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
           />
         </div>
+        {testCode && (
+          <Note kind="warning">
+            <strong>Test mode:</strong> any 10-digit mobile number works and no SMS is sent. The OTP is <strong>{testCode}</strong>.
+          </Note>
+        )}
         {error && <Note kind="error">{error}</Note>}
         <div className="spacer" />
         <Button primary type="submit" disabled={!valid} loading={busy}>Get OTP</Button>

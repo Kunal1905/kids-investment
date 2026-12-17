@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { api, errorText, onboardingPath, useBrowserValue, type Me } from '@/lib/client'
+import { api, errorText, onboardingPath, useBrowserValue, useTestLoginCode, type Me } from '@/lib/client'
 import { Button, Note, Screen } from '@/components/ui'
 
 const LENGTH = 6
@@ -21,6 +21,7 @@ export default function VerifyOtp() {
   const [wait, setWait] = useState(RESEND_SECONDS)
   const boxes = useRef<(HTMLInputElement | null)[]>([])
   const code = digits.join('')
+  const testCode = useTestLoginCode()
 
   useEffect(() => {
     if (!sessionStorage.getItem('login_phone')) router.replace('/login')
@@ -111,7 +112,12 @@ export default function VerifyOtp() {
       </div>
       {error && <Note kind="error">{error}</Note>}
       {info && <Note kind="success">{info}</Note>}
-      {process.env.NODE_ENV !== 'production' && (
+      {testCode ? (
+        <Note kind="warning">
+          <strong>Test mode:</strong> no SMS is sent. The OTP is <strong>{testCode}</strong>.{' '}
+          <button type="button" className="btn small" style={{ display: 'inline', border: 0, padding: 0 }} onClick={() => fill(testCode)}>Use it</button>
+        </Note>
+      ) : process.env.NODE_ENV !== 'production' && (
         <Note>Test mode: no SMS is sent. The OTP is printed in the terminal running <code>npm run dev</code>.</Note>
       )}
       <p className="dim small">

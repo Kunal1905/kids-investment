@@ -221,6 +221,20 @@ node scripts/ondc-keys.mjs                            # adds ONDC keys to .env.l
 npm run dev
 ```
 
+### Deploying (Vercel)
+
+- **Root Directory:** `poa-app`. Framework: Next.js. Install `npm install`, build `npm run build` (Vercel's defaults).
+  Vercel runs the app itself, so no start command is needed (`npm start` is only for running a build on your own server).
+- **Environment variables:** everything in `.env.local`, except:
+  - `APP_BASE_URL`: the deployed address.
+  - `FUNDS_TLS_CA` / `MFDATA_TLS_CA`: the certificate **text**, in place of the `*_TLS_CA_FILE` paths (no files on Vercel).
+- **Atlas → Network Access:** allow `0.0.0.0/0` (Vercel has no fixed IPs).
+- **Test switches** (sandbox only, i.e. `FP_SANDBOX=true`; leave unset for real users):
+  - `TEST_LOGIN_CODE=123456`: any mobile number logs in with that code, no SMS is sent, and the login screens show it.
+    Anyone with the link can then sign in as any number, including existing test users.
+  - `CONSOLE_PASSWORD=…`: opens `/admin/finprim` and `/dev` behind the browser's password prompt (any username).
+    Without it they return 404 in production.
+
 Try the calls in `requests.http`. The OTP appears in the terminal running `npm run dev`.
 
 **Sandbox test values** ([api#testing-in-sandbox](https://poa.cybrilla.com/docs/api#testing-in-sandbox)):

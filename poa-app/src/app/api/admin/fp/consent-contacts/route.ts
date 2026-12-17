@@ -5,7 +5,7 @@ import { consoleGuard } from '@/lib/fp/store'
 // GET /api/admin/fp/consent-contacts?account=mfia_… — the mobile and email FinPrim expects in `consent`:
 // the investment account's folio_defaults communication phone / email (SEBI 2FA: OTP goes there).
 export const GET = handle(async (req: Request) => {
-  consoleGuard()
+  await consoleGuard()
   const account = new URL(req.url).searchParams.get('account')
   if (!account) throw new ApiError(400, 'validation_failed', 'account is required')
   const db = await userDataDb()

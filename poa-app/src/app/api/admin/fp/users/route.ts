@@ -6,7 +6,7 @@ import { consoleGuard } from '@/lib/fp/store'
 // GET /api/admin/fp/users — app users for the "Acting for user" picker, with the details used to prefill
 // FinPrim forms (development only: includes full PAN and the verified bank account).
 export const GET = handle(async () => {
-  consoleGuard()
+  await consoleGuard()
   const db = await userDataDb()
   const users = await (await appDb()).collection('users').find({}).sort({ created_at: -1 }).limit(200).toArray()
   const banks = await db.collection('bank_accounts').find({ _id: { $in: users.map((u) => u.default_bank_account_id).filter(Boolean) } }).toArray()

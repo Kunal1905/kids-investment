@@ -8,7 +8,7 @@ import { consoleGuard } from '@/lib/fp/store'
 type Ctx = { params: Promise<{ isin: string }> }
 
 export const GET = handle(async (_req: Request, ctx: Ctx) => {
-  consoleGuard()
+  await consoleGuard()
   const { isin } = await ctx.params
   if (!isIsin(isin)) throw new ApiError(400, 'invalid_isin', 'That doesn’t look like an ISIN (12 characters, e.g. INF109KC19T7)')
   return ok({ scheme: await getSchemePlan(isin) })

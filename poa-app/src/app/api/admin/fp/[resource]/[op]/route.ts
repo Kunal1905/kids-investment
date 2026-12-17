@@ -12,7 +12,7 @@ import { assertKycVerified } from '@/lib/fp/kyc'
 type Ctx = { params: Promise<{ resource: string; op: string }> }
 
 export const POST = handle(async (req: Request, ctx: Ctx) => {
-  consoleGuard()
+  await consoleGuard()
   const { resource: rKey, op: oKey } = await ctx.params
   const resource = resourceByKey(rKey)
   const op = resource?.ops.find((o) => o.key === oKey)

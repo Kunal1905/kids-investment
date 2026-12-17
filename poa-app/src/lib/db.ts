@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { MongoClient, type Db, type MongoClientOptions } from 'mongodb'
 import { env, envOr } from './env'
 
@@ -22,9 +23,16 @@ function client(uri: string, options: MongoClientOptions = {}): Promise<MongoCli
   return c
 }
 
-/** TLS with a private CA file, as surplo's servers require. */
-const tlsWith = (caVar: string): MongoClientOptions =>
-  process.env[caVar] ? { tls: true, tlsCAFile: process.env[caVar] } : {}
+/**
+ * TLS with a private CA, as surplo's servers require. Locally: a file path in FUNDS_TLS_CA_FILE / MFDATA_TLS_CA_FILE.
+ * On a host with no such file (Vercel): the certificate's text in FUNDS_TLS_CA / MFDATA_TLS_CA.
+ */
+const tlsWith = (caFileVar: string): MongoClientOptions => {
+  const file = process.env[caFileVar]
+  if (file && existsSync(file)) return { tls: true, tlsCAFile: file }
+  const pem = process.env[caFileVar.replace(/_FILE$/, '')]?.replace(/\\n/g, '\n')
+  return pem ? { tls: true, ca: pem } : {}
+}
 
 /** `poa_app`: users, kyc_details, otp_requests, sessions, consents, pre_verifications, orders, FinPrim orders (fp_*), logs. */
 export async function appDb(): Promise<Db> {

@@ -1,8 +1,9 @@
+import { connection } from 'next/server'
 import { ObjectId, type Collection, type Document, type Filter, type WithId } from 'mongodb'
 import { encrypt } from '../crypto'
 import { appDb, userDataDb } from '../db'
 import { ApiError } from '../http'
-import { isProduction } from '../env'
+import { consoleOpen } from '../env'
 import type { FpResource } from './catalog'
 
 // Saves what FinPrim returns, so the console can show "Saved in our DB" next to FinPrim's own copy.
@@ -47,8 +48,12 @@ async function mergeBankAccount(col: Collection, data: Record<string, unknown>, 
 }
 
 /** The console is a development tool: it can read and change any investor in the FinPrim tenant. */
-export function consoleGuard() {
-  if (isProduction()) throw new ApiError(404, 'not_found', 'Not found')
+/** The console's API: off in production unless CONSOLE_PASSWORD is set (src/proxy.ts asks for it). Sandbox only. */
+// connection(): decide per request, not once at build time (cacheComponents would otherwise prerender a GET route
+// with the build's settings, where CONSOLE_PASSWORD isn't set).
+export async function consoleGuard() {
+  await connection()
+  if (!consoleOpen()) throw new ApiError(404, 'not_found', 'Not found')
 }
 
 const get = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((v, k) => (v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined), o)

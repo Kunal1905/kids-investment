@@ -7,7 +7,7 @@ import { reportRows, reportRuns, reportStored } from '@/lib/fp/reports'
 // GET /api/admin/fp/bank-accounts/saved?profile=invp_… — every bank account of that investor profile.
 // Reports: report.unique → { rows: every stored row }; otherwise ?run_id=… → { runs (latest saved runs), run_id, rows (that run, or the latest one) }.
 export const GET = handle(async (req: Request, ctx: { params: Promise<{ resource: string }> }) => {
-  consoleGuard()
+  await consoleGuard()
   const resource = resourceByKey((await ctx.params).resource)
   if (!resource) throw new ApiError(404, 'unknown_resource', 'Unknown resource')
   const q = new URL(req.url).searchParams

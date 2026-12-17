@@ -153,3 +153,10 @@ export const ORDER_LABEL: Record<OrderNext, { label: string; tone: '' | 'positiv
 
 export const fmtDateTime = (s: string | null | undefined) =>
   s ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'
+
+/** The fixed login code while the test login switch is on (GET /api/auth/test-login), else null. */
+export function useTestLoginCode(): string | null {
+  const [code, setCode] = useState<string | null>(null)
+  useEffect(() => { api<{ code: string | null }>('/api/auth/test-login').then((d) => setCode(d.code), () => {}) }, [])
+  return code
+}
